@@ -76,7 +76,7 @@ function Review({source,task,accept,close}:Props & {close:()=>void}){
         {(task==='bullet'||task==='summary') && <label>Tailor to a job (optional)
           <textarea rows={4} disabled={busy} placeholder="Paste the job description" maxLength={4000} value={job} onChange={e=>setJob(e.target.value)}/>
         </label>}
-        <p>Generate sends the text above to OpenRouter and its model providers or Groq. Remove private details first. Your original stays unchanged until you accept.</p>
+        <p>Remove private details before selecting Generate. The text above goes to a third-party AI service. Your original stays unchanged until you accept.</p>
         {source.trim().length>8000 && <p role="alert">Shorten the original to 8,000 characters to use AI.</p>}
       </>}
       {error && <p role="alert">{error}</p>}
