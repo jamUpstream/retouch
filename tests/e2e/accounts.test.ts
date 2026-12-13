@@ -56,6 +56,7 @@ test('guest transfer survives a lost response and account edits persist across s
     })
     const click=(name:string)=>page.getByRole('button',{name,exact:true}).click()
     await page.goto(origin+'/start')
+    await page.getByRole('button',{name:'Got it',exact:true}).click()
     for(const action of ['Continue without an account','Marketing associate','Next','A few years in','Next','Start blank','Next','Next','Open my resume']) await click(action)
     await page.locator('.document').waitFor()
     await page.goto(origin+'/resumes')

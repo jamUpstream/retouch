@@ -7,9 +7,12 @@ import { Skeleton } from './components/Skeleton'
 import { ToastHost } from './components/Toast'
 import { ConfirmProvider } from './components/ConfirmAction'
 import { AccountGate } from './components/AccountGate'
+import { PrivacyNotice } from './components/PrivacyNotice'
 
 const path = location.pathname.replace(/\/+$/, '')
-const Page = path === '/start' ? lazy(() => import('./features/onboarding/Onboarding'))
+const policy = path === '/privacy' || path === '/cookies'
+const Page = policy ? lazy(() => import('./components/PolicyPage'))
+  : path === '/start' ? lazy(() => import('./features/onboarding/Onboarding'))
   : path === '/analyze' ? lazy(() => import('./features/analyzer/Analyzer'))
   : path === '/settings' ? lazy(() => import('./features/settings/Settings'))
   : path.startsWith('/editor/') ? lazy(() => import('./features/editor/Editor'))
@@ -34,6 +37,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <PageBoundary>
       <ToastHost/>
+      {!policy && <PrivacyNotice/>}
       <ConfirmProvider><Suspense fallback={<Skeleton/>}>
         {path==='/start'||path==='/resumes'||path==='/analyze'||path.startsWith('/editor/')?<AccountGate><Page/></AccountGate>:<Page/>}
       </Suspense></ConfirmProvider>

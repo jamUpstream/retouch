@@ -12,6 +12,20 @@ try {
   const errors = []
   page.on('pageerror', error => errors.push(error))
   await page.goto(url)
+  const notice=page.getByRole('dialog',{name:'Cookies and your privacy'})
+  for(const name of ['Privacy','Cookie']){
+    const popup=page.waitForEvent('popup')
+    await notice.getByText(name+' Policy').click()
+    const policy=await popup
+    await policy.getByRole('heading',{name:name+' Policy'}).waitFor()
+    assert.equal(await policy.locator('.privacy-notice').count(),0)
+    await policy.close()
+  }
+  await notice.getByRole('button',{name:'Got it',exact:true}).click()
+  await notice.waitFor({state:'detached'})
+  await page.reload()
+  await page.locator('.hero').waitFor()
+  assert.equal(await notice.count(),0)
   const button = name => page.getByRole('button', { name, exact: true })
   const link = name => page.locator('header,main').getByRole('link', { name, exact: true })
   const topLink = page.getByRole('link', {name:'Back to top'})

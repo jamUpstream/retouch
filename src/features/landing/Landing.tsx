@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ReorderDemo } from './ReorderDemo'
 import { TemplateCarousel } from './TemplateCarousel'
 import './landing.css'
+import {PolicyLinks} from '../../components/PrivacyNotice'
 
 function SectionLinks() {
   return <>
@@ -71,6 +72,7 @@ function Footer() {
     <nav aria-label="Explore Retouch">
       <SectionLinks/>
       <a href="/settings?from=/">Settings</a>
+      <PolicyLinks/>
     </nav>
     <small>© {new Date().getFullYear()} Retouch</small>
   </footer>

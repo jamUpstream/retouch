@@ -41,6 +41,7 @@ try {
   const cancel=async()=>{await click('Cancel');await review.waitFor({state:'detached'})}
   const shot=async name=>page.screenshot({path:'output/playwright/import-'+name+'.png',animations:'disabled'})
   await page.goto(base+'resumes')
+  await page.getByRole('button',{name:'Got it',exact:true}).click()
   for(const [input,message] of [
     [payload('x.png','bad'),'PDF, DOCX'],
     [payload('x.pdf','bad','text/plain'),'extension'],

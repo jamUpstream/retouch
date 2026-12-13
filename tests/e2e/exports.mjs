@@ -25,6 +25,7 @@ try {
     await page.screenshot({path:'output/playwright/'+name+'.png',animations:'disabled'})
   }
   await page.goto((process.env.RETOUCH_URL||server.resolvedUrls.local[0])+'start')
+  await page.getByRole('button',{name:'Got it',exact:true}).click()
   await click('Continue without an account')
   await click('Marketing associate')
   await click('Next')

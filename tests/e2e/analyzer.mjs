@@ -31,6 +31,7 @@ try{
     return route.fulfill({json:{...quota,issues:[{line:1,advice:'Clarify your summary.'},{line,advice:'Explain who used the reports.',proposal:'Prepared reports.'}]}})
   })
   await page.goto(base)
+  await page.getByRole('button',{name:'Got it',exact:true}).click()
   await page.getByRole('link',{name:'Check my resume'}).click()
   await page.getByLabel('Choose resume file').setInputFiles({name:'Sample.txt',mimeType:'text/plain',
     buffer:Buffer.from('Ana Reyes\nDesigner\nana@example.com\nSummary\nDesigner with experience in retail.\nExperience\nDesigner, Example Co.\n2022 - Present\n- Built reports\nSkills\nWriting, design')})

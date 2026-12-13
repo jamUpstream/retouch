@@ -5,6 +5,7 @@ import { interfaceSizes, sizeLabels, preferences, zoomLevels, type Preferences }
 import { templates } from '../../domain/templates'
 import '../../styles/workspace.css'
 import './settings.css'
+import {PolicyLinks} from '../../components/PrivacyNotice'
 
 export default function Settings() {
   const [values,setValues] = useState(preferences)
@@ -62,6 +63,10 @@ export default function Settings() {
             </select>
           </label>
         </div>
+      </section>
+      <section>
+        <h2>Privacy</h2>
+        <div className="policy-links"><PolicyLinks/></div>
       </section>
     </main>
   </div>

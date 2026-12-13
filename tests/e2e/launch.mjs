@@ -17,11 +17,12 @@ try{
       localStorage.setItem('retouch.theme',theme)
       localStorage.setItem('retouch.interfaceSize','large')
     },theme)
-    for(const [route,ready] of [['','.hero'],['analyze','.analysis-input'],['settings','.preferences'],['resumes','.folders'],['start','.setup'],['editor','.editor'],['resumes','.card-title']]){
+    for(const [route,ready] of [['','.hero'],['privacy','.policy-page'],['cookies','.policy-page'],['analyze','.analysis-input'],['settings','.preferences'],['resumes','.folders'],['start','.setup'],['editor','.editor'],['resumes','.card-title']]){
       if(route==='editor') await page.getByRole('button',{name:'Skip'}).click()
       else await page.goto(base+route)
+      if(!route) await page.getByRole('button',{name:'Got it',exact:true}).click()
       await page.locator(ready).waitFor()
-      if(route==='' || route==='analyze'){
+      if(['','analyze','privacy','cookies'].includes(route)){
         const canonical='https://retouchcv.pages.dev/'+route
         assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),canonical)
         assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'),canonical)

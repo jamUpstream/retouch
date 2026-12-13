@@ -1,0 +1,34 @@
+.privacy-notice {
+  width:min(448px,100% - 32px); max-height:calc(100dvh - 40px); padding:clamp(22px,5vw,32px);
+  border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:22px;
+  box-shadow:var(--paper-shadow); font-size:clamp(14px,calc(16px + var(--ui-step)),18px);
+}
+.privacy-notice::backdrop { background:rgb(16 12 35 / 46%) }
+html:has(.privacy-notice[open]) { overflow:hidden }
+.privacy-notice .brand { font-size:23px }
+.privacy-notice h2 { font:400 clamp(28px,5vw,34px)/1.1 var(--font-heading); margin:24px 0 12px; letter-spacing:-.03em }
+.privacy-notice p,.policy-page p { color:var(--muted); line-height:1.6; margin:0 0 12px }
+.policy-links { display:flex; align-items:center; flex-wrap:wrap; gap:0 20px }
+.policy-links a,.policy-page a:not(.brand) { color:var(--violet); text-decoration:underline; text-underline-offset:3px }
+.policy-links a { display:inline-flex; align-items:center; min-height:44px; font-size:max(14px,calc(16px + var(--ui-step))) }
+.privacy-notice .primary { margin-top:16px; min-height:46px; width:100%; font-size:inherit }
+@media (max-height:660px), (max-width:360px) {
+  .privacy-notice { padding:18px }
+  .privacy-notice .brand { display:none }
+  .privacy-notice h2 { margin-top:0 }
+  .privacy-notice p { line-height:1.45 }
+  .privacy-notice .policy-links { gap:0 12px }
+  .privacy-notice .policy-links a { font-size:14px }
+  .privacy-notice .primary { margin-top:8px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .privacy-notice[open] { animation:privacy-enter .2s var(--ease) }
+}
+@keyframes privacy-enter { from { opacity:0; transform:translateY(8px) } }
+.policy-page { width:min(720px,100% - 40px); margin:auto; padding:28px 0 64px; font-size:max(16px,calc(17px + var(--ui-step))); overflow-wrap:anywhere }
+.policy-page nav { display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:14px; padding-bottom:20px; border-bottom:1px solid var(--line) }
+.policy-page h1 { margin:48px 0 12px; font:400 clamp(42px,7vw,60px)/1 var(--font-heading); letter-spacing:-.04em }
+.policy-page h2 { margin:32px 0 10px; font:500 26px/1.15 var(--font-heading) }
+.policy-page small { color:var(--muted) }
+.policy-page code { color:var(--ink); font-size:.9em }
+.policy-page nav:last-child { margin-top:40px; border-top:1px solid var(--line); padding-top:20px }
