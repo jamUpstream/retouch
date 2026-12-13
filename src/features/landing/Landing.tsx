@@ -113,6 +113,8 @@ function Features({ id, title, items }: { id?: string, title: string, items: [st
     <div>{items.map(([name, description]) =>
       <div key={name}><h3>{name}</h3><p>{description}</p></div>
     )}</div>
+      {id==='ai' && <p className="ai-limits"><strong>Free AI requests</strong> · 3 per guest network or 10 per signed-in account each day.
+        {' '}Everyone shares a daily total of 50. Once it runs out, AI pauses until midnight UTC. You can still edit and export.</p>}
   </section>
 }
 

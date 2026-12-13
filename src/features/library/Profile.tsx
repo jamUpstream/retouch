@@ -6,6 +6,7 @@ import type { Library } from '../../domain/library'
 import { migrationError,saveProfileName,session } from '../../storage/account'
 import { storageMessage } from '../../storage/guest'
 import './profile.css'
+import { ProfileUsage } from '../ai/Usage'
 
 export function Avatar({name}:{name:string}){
   const words=name.trim().split(/\s+/)
@@ -83,6 +84,7 @@ export function Profile({data,name,setName,browse}:Props){
         {!data.folders.length && <small>No folders yet.</small>}
       </div>
     </div>
+    <ProfileUsage/>
     {latest && <a href={'/editor/'+latest.id} className="profile-recent">
       <span><small>Last edited · {date(latest.updatedAt)}</small><strong>{latest.title}</strong></span>
       <span aria-hidden="true">→</span>

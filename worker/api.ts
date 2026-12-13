@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { configured,google,logout,session } from './auth'
 import { library } from './library'
-import { suggest } from './ai'
+import { suggest,usage } from './ai'
 import { json,Problem,type Env } from './http'
 
 export async function api(req:Request,env:Env):Promise<Response>{
@@ -13,10 +13,10 @@ export async function api(req:Request,env:Env):Promise<Response>{
       throw new Problem(403,'Request origin rejected.')
     if(method==='GET' && ['/api/auth/google','/api/auth/callback'].includes(path)) return await google(req,env,url)
     const active=await session(req,env)
-    if(method==='POST' && path==='/api/ai'){
+    if((method==='POST' && path==='/api/ai') || (method==='GET' && path==='/api/ai/usage')){
       if((req.headers.get('X-Retouch-Account')||null)!==(active?.user.id??null))
         throw new Problem(403,'Your account changed. Refresh before requesting suggestions.')
-      return await suggest(req,env,active?.user.id)
+      return method==='GET'?json(await usage(req,env,active?.user.id)):await suggest(req,env,active?.user.id)
     }
     if(method==='GET' && path==='/api/session') return json({user:active?.user??null,google:configured(env,url)})
     if(!active) throw new Problem(401,'Sign in again to sync. Keep this tab open.')

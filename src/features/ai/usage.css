@@ -1,0 +1,18 @@
+.ai-indicator { position:relative; grid-column:1/-1; justify-self:start; color:var(--violet); font-size:13px; padding:7px 0 2px; cursor:help; font-variant-numeric:tabular-nums }
+.ai-indicator [role=tooltip] { display:none; position:absolute; z-index:5; top:100%; left:0; background:var(--bg); font-size:15px; padding:12px; width:min(250px,76vw); border:1px solid var(--line); border-radius:12px; box-shadow:var(--paper-shadow) }
+.ai-indicator:is(:hover,:focus) [role=tooltip] { display:block }
+.ai-note { color:var(--muted); line-height:1.6 }
+.ai-note strong { color:var(--ink) }
+.ai-profile { display:grid; gap:8px; padding:14px 0; font-size:14px; border-block:1px solid var(--line) }
+.ai-profile > div { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:6px }
+.ai-profile progress { width:100%; height:7px; border:0; border-radius:6px; overflow:hidden; background:var(--soft); accent-color:var(--primary) }
+.ai-profile progress::-webkit-progress-bar { background:var(--soft) }
+.ai-profile progress::-webkit-progress-value { background:var(--primary); border-radius:6px }
+.ai-working { padding:0 var(--pad) 12px; font-size:14px; color:var(--muted) }
+.ai-working div { background:var(--soft); border-radius:8px; height:6px; overflow:hidden; margin-bottom:9px }
+.ai-working div::before { content:''; display:block; height:100%; width:40%; border-radius:inherit; background:var(--primary) }
+@media (prefers-reduced-motion:no-preference) {
+  .ai-working div::before { animation:ai-progress 1.25s ease-in-out infinite alternate }
+  @keyframes ai-progress { to { transform:translateX(150%) } }
+}
+html[data-motion=reduce] .ai-working div::before { animation:none }

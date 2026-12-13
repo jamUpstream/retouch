@@ -122,6 +122,8 @@ ol:has(:focus-visible) li { transition: none !important }
 .features, #files { grid-template-columns: 1fr 2.15fr }
 .features > div { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(24px, 3vw, 44px) }
 .features p { line-height: 1.7; text-wrap: pretty }
+.features .ai-limits { grid-column:-2/-1; font-size:14px; color:var(--muted); padding-top:18px; border-top:1px solid var(--line) }
+.ai-limits strong { color:var(--ink) }
 #files p { max-width: 62ch }
 @media (min-width: 1081px) {
   #files { grid-template-columns: 1.12fr 2.03fr }

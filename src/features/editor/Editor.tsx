@@ -15,6 +15,7 @@ import { newLine, newSection, newEntry, withContactFields, type Resume } from '.
 import { storageMessage } from '../../storage/guest'
 import { openResume } from '../../storage/account'
 import { Blocks, Guided } from './Blocks'
+import { EditorUsage } from '../ai/Usage'
 import { formatShortcut } from './LineTools'
 import { Paper } from './Paper'
 import { useDocument } from './useDocument'
@@ -194,6 +195,7 @@ function Workspace({initial,pending}:{initial:Resume;pending:boolean}) {
           <strong>Resume strength {score}%</strong>
           {next ? <button onClick={followSuggestion}>{next[2]}</button> : <small>Core fields complete</small>}
           <progress max="100" value={score} aria-label="Resume strength"/>
+          <EditorUsage/>
         </div>
         <div className="panel-scroll" ref={panel}>
           {photo.controls}

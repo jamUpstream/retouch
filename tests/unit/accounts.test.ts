@@ -35,6 +35,9 @@ test('AI requires configuration, limits requests atomically and falls back once 
   env.OPENROUTER_API_KEY='test'
   env.GROQ_API_KEY='fallback'
   try{
+    expect(await (await call(alice,'ai/usage')).json()).toMatchObject({limit:10,personalRemaining:10,siteRemaining:50})
+    expect(await (await call('unknown','ai/usage','GET',undefined,'')).json()).toMatchObject({limit:3,remaining:3,siteRemaining:50})
+    expect((await call(alice,'ai/usage','GET',undefined,bob)).status).toBe(403)
     expect((await call(alice,'ai','POST',{...data,model:'paid'})).status).toBe(400)
     expect((await call(alice,'ai','POST',data,bob)).status).toBe(403)
     expect(await (await call(alice,'ai','POST',data)).json()).toMatchObject({remaining:9,text:'Wrote reports'})
@@ -45,10 +48,12 @@ test('AI requires configuration, limits requests atomically and falls back once 
     expect((await guest()).status).toBe(422)
     const batch=await Promise.all([guest(),guest(),guest()])
     expect(batch.map(r=>r.status).sort()).toEqual([200,200,429])
+    expect(await (await call('unknown','ai/usage','GET',undefined,'')).json()).toMatchObject({personalRemaining:0,siteRemaining:46})
     expect(send).toHaveBeenCalledTimes(5)
     const day=Math.floor(Date.now()/86400000)
     await env.DB.prepare("INSERT INTO ai_usage VALUES ('other',?,46,?)").bind(day,day+1).run()
     expect((await call(bob,'ai','POST',data)).status).toBe(429)
+    expect(await (await call(bob,'ai/usage')).json()).toMatchObject({personalRemaining:10,siteRemaining:0,remaining:0})
     expect(send).toHaveBeenCalledTimes(5)
   }finally{
     vi.unstubAllGlobals()

@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
 import {session} from '../../storage/account'
 import './suggest.css'
+import {useUsage,UsageNote,updateUsage,refreshUsage} from './Usage'
 
 const labels={summary:'Improve summary',bullet:'Retouch this line',talk:'Turn notes into bullets',import:'Suggest section headings'}
 type Props={task:keyof typeof labels;source:string;accept:(value:string)=>void}
@@ -27,7 +28,7 @@ function Review({source,task,accept,close}:Props & {close:()=>void}){
   const [error,setError]=useState('')
   const [proposal,setProposal]=useState<string>()
   const [missing,setMissing]=useState<string[]>([])
-  const [usage,setUsage]=useState('')
+  const usage=useUsage()
   const reviewing=proposal!==undefined
   useEffect(()=>{
     const dialog=ref.current!
@@ -45,12 +46,14 @@ function Review({source,task,accept,close}:Props & {close:()=>void}){
         body:JSON.stringify(job.trim()?{task:'tailor',source,job}:{task,source}),
         signal:AbortSignal.any([controller.signal,AbortSignal.timeout(35000)])})
       const result=await response.json()
-      if(result.reset) setUsage(result.remaining+' requests left · Resets '+new Date(result.reset).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'}))
+      updateUsage(result)
+      if(response.status===429 && result.remaining===0) return
       if(!response.ok) return setError(result.error||'Try again later.')
       if(typeof result.text!=='string') throw Error()
       setProposal(result.text)
       setMissing(result.missing??[])
     }catch{
+      void refreshUsage()
       if(!controller.signal.aborted) setError('Couldn’t reach AI. You can still edit manually.')
     }finally{
       pending.current=null
@@ -59,6 +62,10 @@ function Review({source,task,accept,close}:Props & {close:()=>void}){
   }
   return <dialog className="ai-review" ref={ref} aria-labelledby="ai-title" onCancel={e=>{e.stopPropagation();close()}} onKeyDown={e=>e.stopPropagation()}>
     <header><small>Retouch AI</small><h2 id="ai-title">{reviewing?'Review suggestion':labels[task]}</h2></header>
+    {busy && <div className="ai-working" role="status">
+      <div role="progressbar" aria-label="Generating suggestion"/>
+      {task==='import'?'Looking for missing headings…':job.trim()?'Comparing your text with the job description…':'Drafting your suggestion…'} This can take a few seconds.
+    </div>}
     <div className="ai-content">
       <div><strong>Original</strong><p className="ai-source">{source}</p></div>
       {reviewing?<>
@@ -73,12 +80,12 @@ function Review({source,task,accept,close}:Props & {close:()=>void}){
         {source.trim().length>8000 && <p role="alert">Shorten the original to 8,000 characters to use AI.</p>}
       </>}
       {error && <p role="alert">{error}</p>}
-      <small role="status">{usage||((session.user?'10 per account':'3 per guest network')+' · 50 sitewide per day · Resets at 00:00 UTC')}</small>
+      <UsageNote data={usage}/>
     </div>
     <footer>
       <button type="button" onClick={close}>{reviewing?'Reject':'Cancel'}</button>
       {reviewing?<button type="button" className="primary" disabled={!proposal.trim()} onClick={()=>{accept(proposal.trim());close()}}>Accept</button>:
-        <button type="button" className="primary" disabled={busy||source.trim().length>8000} onClick={generate}>{busy?'Working…':'Generate'}</button>}
+        <button type="button" className="primary" disabled={busy||usage?.remaining===0||usage===undefined||source.trim().length>8000} onClick={generate}>{busy?'Working…':'Generate'}</button>}
     </footer>
   </dialog>
 }

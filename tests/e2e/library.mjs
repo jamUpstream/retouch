@@ -111,7 +111,11 @@ try {
   await click('Move')
   await page.getByText('Moved to Interviews.').waitFor()
   await shot('library')
+  await page.route('**/api/ai/usage',route=>route.fulfill({json:{
+    limit:3,personalRemaining:2,siteRemaining:35,remaining:2,reset:Date.now()+3600000
+  }}))
   await click('Profile')
+  await page.getByText(/2\/3 left on this network/).waitFor()
   await click('Edit display name')
   const display=page.getByLabel('Display name',{exact:true})
   await display.fill('  ')

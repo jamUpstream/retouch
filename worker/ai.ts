@@ -93,25 +93,34 @@ export async function suggest(req:Request,env:Env,user?:string){
   const input=requestSchema.parse(JSON.parse(raw+decoder.decode()))
   const available=providers(env)
   if(!available.length) throw new Problem(503,'AI isn’t configured yet. You can still edit manually.')
-  const actor=await digest(user?'user:'+user:'guest:'+(req.headers.get('CF-Connecting-IP')??'local'))
-  const day=Math.floor(Date.now()/86400000),limit=user?10:3
-  // A single conditional write reserves both limits, even for concurrent tabs.
-  const db=env.DB
-  const [,reserved,total,personal]=await db.batch<{n:number}>([
-    db.prepare('DELETE FROM ai_usage WHERE expires_at<=?').bind(day),
-    db.prepare(`INSERT INTO ai_usage(subject_hash,window_start,request_count,expires_at)
-      SELECT ?,?,1,? WHERE (SELECT COALESCE(SUM(request_count),0) FROM ai_usage WHERE window_start=?)<50
-      ON CONFLICT(subject_hash,window_start) DO UPDATE SET request_count=request_count+1 WHERE request_count<?`)
-      .bind(actor,day,day+1,day,limit),
-    db.prepare('SELECT SUM(request_count) AS n FROM ai_usage WHERE window_start=?').bind(day),
-    db.prepare('SELECT COALESCE(SUM(request_count),0) AS n FROM ai_usage WHERE window_start=? AND subject_hash=?').bind(day,actor)
-  ])
-  const quota={remaining:Math.min(50-total!.results[0]!.n,limit-personal!.results[0]!.n),reset:(day+1)*86400000}
-  if(!reserved!.meta.changes) return json({...quota,error:'Daily AI limit reached. Manual editing is still available.'},429)
+  const {reserved,...quota}=await usage(req,env,user,true)
+  if(!reserved) return json({...quota,error:quota.siteRemaining===0?'The shared daily AI limit has been reached.':'Your daily AI limit has been reached.'},429)
   try {
     return json({...quota,...await generate(input,available)})
   } catch(error){
     if(error instanceof Problem) return json({...quota,error:error.message},error.status)
     throw error
   }
+}
+
+export async function usage(req:Request,env:Env,user?:string,reserve=false){
+  const actor=await digest(user?'user:'+user:'guest:'+(req.headers.get('CF-Connecting-IP')??'local'))
+  const day=Math.floor(Date.now()/86400000),limit=user?10:3
+  // A single conditional write reserves both limits, even for concurrent tabs.
+  const db=env.DB
+  const counts=db.prepare(`SELECT COALESCE(SUM(request_count),0) AS total,
+    COALESCE(SUM(CASE WHEN subject_hash=? THEN request_count ELSE 0 END),0) AS personal
+    FROM ai_usage WHERE window_start=?`).bind(actor,day)
+  const results=await db.batch<{total:number;personal:number}>(reserve?[
+    db.prepare('DELETE FROM ai_usage WHERE expires_at<=?').bind(day),
+    db.prepare(`INSERT INTO ai_usage(subject_hash,window_start,request_count,expires_at)
+      SELECT ?,?,1,? WHERE (SELECT COALESCE(SUM(request_count),0) FROM ai_usage WHERE window_start=?)<50
+      ON CONFLICT(subject_hash,window_start) DO UPDATE SET request_count=request_count+1 WHERE request_count<?`)
+      .bind(actor,day,day+1,day,limit),
+    counts
+  ]:[counts])
+  const {total,personal}=results.at(-1)!.results[0]!
+  const siteRemaining=50-total,personalRemaining=limit-personal
+  return {limit,personalRemaining,siteRemaining,remaining:Math.min(siteRemaining,personalRemaining),
+    reset:(day+1)*86400000,reserved:reserve?!!results[1]!.meta.changes:undefined}
 }

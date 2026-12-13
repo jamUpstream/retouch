@@ -30,15 +30,25 @@ try {
   await click('Talk it out')
   await page.locator('textarea').fill('I wrote social posts.')
   const requests=[]
-  await page.route('**/api/ai',route=>{
+  const usage={limit:3,personalRemaining:3,siteRemaining:42,remaining:3,reset:Date.now()+3600000}
+  await page.route('**/api/ai/usage',route=>route.fulfill({json:usage}))
+  let resume
+  const waiting=new Promise(resolve=>{resume=resolve})
+  await page.route('**/api/ai',async route=>{
     const data=route.request().postDataJSON()
     requests.push(data)
-    return route.fulfill({json:{text:data.task==='talk'?'Wrote social posts.':'Write copy for local brands.',missing:data.job?['SEO']:[],remaining:2,reset:Date.now()+60000}})
+    await waiting
+    usage.remaining=--usage.personalRemaining
+    usage.siteRemaining--
+    return route.fulfill({json:{text:data.task==='talk'?'Wrote social posts.':'Write copy for local brands.',missing:data.job?['SEO']:[],...usage}})
   })
   await page.setViewportSize({width:390,height:844})
   await click('Turn notes into bullets')
   assert.equal(requests.length,0)
   await click('Generate')
+  await page.getByRole('progressbar',{name:'Generating suggestion'}).waitFor()
+  await shot('ai-working')
+  resume()
   await btn('Reject').waitFor()
   await shot('ai-mobile')
   await click('Reject')
@@ -137,6 +147,12 @@ try {
   assert.deepEqual(requests.at(-1),{task:'tailor',source:'I write copy for local brands.',job:'SEO copywriter'})
   await page.getByLabel('Suggested text').fill('Writing copy for local brands.')
   await click('Accept')
+  await side.getByText(/AI · 1\/3 left/).waitFor()
+  usage.siteRemaining=usage.remaining=0
+  await click('Improve summary')
+  await page.getByRole('dialog').getByText(/Shared AI limit reached/).waitFor()
+  assert.ok(await btn('Generate').isDisabled())
+  await click('Cancel')
   assert.equal(await field('Summary').inputValue(),'Writing copy for local brands.')
   await click('Undo')
   assert.equal(await field('Summary').inputValue(),'I write copy for local brands.')
