@@ -33,6 +33,11 @@ button, .primary, header a {
 button, .primary { padding: 0 16px; border-radius: var(--radius-pill); border: 1px solid var(--line); cursor: pointer }
 .primary { padding: 0 28px; min-height: 52px; font-weight: 600; background: var(--primary); color: white; border: 0 }
 :focus-visible { outline: 3px solid var(--violet); outline-offset: 3px }
+dialog button.dialog-close {
+  flex:none; width:44px; height:44px; padding:0; border-radius:50%;
+  background:var(--bg); color:var(--muted); font-size:22px; line-height:1;
+}
+dialog button.dialog-close:is(:hover,:focus-visible) { background:var(--soft); color:var(--violet) }
 
 .brand { font: italic 28px var(--font-heading) }
 .brand span { color: var(--violet) }

@@ -30,7 +30,7 @@ export function ExportDialog({doc,pages,close,preview,nameButton}:{
     } finally {setBusy(false)}
   }
   return <dialog className="export-dialog" ref={dialog} aria-labelledby="export-title" onCancel={e=>{if(busy)e.preventDefault()}} onClose={close}>
-    <div><h2 id="export-title">Export resume</h2><button disabled={busy} aria-label="Close" onClick={close}>×</button></div>
+    <div><h2 id="export-title">Export resume</h2><button className="dialog-close" disabled={busy} aria-label="Close" onClick={close}>×</button></div>
     <fieldset disabled={busy} className="export-name">{nameButton}</fieldset>
     <div className="segments">
       {['PDF','DOCX','TXT'].map(f=><button key={f} disabled={busy} aria-pressed={format===f} onClick={()=>setFormat(f)}>{f}</button>)}

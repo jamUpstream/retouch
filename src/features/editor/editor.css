@@ -260,7 +260,6 @@
 .export-dialog[open] { display:grid; gap:24px }
 .export-dialog > div { justify-content:space-between }
 .export-dialog button { padding-inline:12px }
-.export-dialog button[aria-label="Close"] { width:44px; padding:0; font-size:22px }
 .pages { margin:auto; transform-origin:top center; text-align:center }
 .sheet svg { display:block; background:white; box-shadow:var(--paper-shadow); cursor:text; letter-spacing:normal }
 .sheet small { display:block; margin:1em auto 1.5em }

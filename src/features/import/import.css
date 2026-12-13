@@ -9,7 +9,6 @@
 .import-heading,.import-actions,.reviewed { display:flex; align-items:center; justify-content:space-between; gap:12px }
 .import-heading { padding:20px var(--pad) 12px }
 .import-heading h2 { margin:0; font:400 clamp(26px,3.6vw,34px)/1.15 var(--font-heading); outline:none }
-.import-heading button { width:44px; flex:none; padding:0; font-size:22px }
 .import-scroll { padding:8px var(--pad) 24px; overflow:auto; overscroll-behavior:contain; display:grid; grid-template-columns:minmax(0,1fr); gap:16px }
 .import-dialog .import-area { text-align:center; padding:32px 16px }
 .import-dialog details { border:1px solid var(--line); border-radius:14px; padding:0 16px }

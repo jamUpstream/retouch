@@ -152,7 +152,7 @@ function Review({file,close,onReview,reviewed,template,folder,beforeSave}:Props 
     <div className="import-heading">
       <h2 id="import-title" tabIndex={-1}>{manual!==undefined?'Edit extracted text':draft?'Check what we read':busy?'Reading your resume…':
         problem?'Couldn’t import this file':'Bring your old resume'}</h2>
-      <button type="button" disabled={saving} aria-label="Close import" onClick={discard}>×</button>
+      <button className="dialog-close" type="button" disabled={saving} aria-label="Close import" onClick={discard}>×</button>
     </div>
     {last && draft && manual===undefined && <div className="import-undo">
       <span role="status">{last.label} removed</span>

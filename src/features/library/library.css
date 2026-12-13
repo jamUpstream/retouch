@@ -29,10 +29,9 @@
 .card { position: relative; border-radius: 12px }
 .card.dragging { z-index: 4; background: var(--bg); box-shadow: var(--paper-shadow); pointer-events: none }
 .card-top { display: flex; justify-content: space-between; padding: 5px 7px; background: var(--soft); border-radius: 12px 12px 0 0 }
-.card-top > button, .library dialog .lib-row button { width: 44px; padding: 0 }
+.card-top > button { width: 44px; padding: 0 }
 .card-top > button { background:transparent; border:0; -webkit-tap-highlight-color:transparent }
 .card-top .grip:is(:hover,:focus-visible) { color:var(--violet) }
-.library dialog .lib-row button { background:var(--bg) }
 .card-top .options-trigger { margin-left: auto }
 .grip { cursor: grab; touch-action: none; font-size: 21px; color: var(--muted) }
 .card a { display: block }
@@ -49,7 +48,6 @@
 .library dialog[open], .library form { gap:18px }
 .library dialog::backdrop { background: #100c2359 }
 .library dialog .lib-row { flex-wrap: nowrap; margin-bottom: 6px }
-.library dialog .lib-row button { flex: none; font-size: 22px }
 .purge-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px }
 .library .purge-actions .primary { background:#b42339; min-height:44px; padding:0 16px }
 .library .purge-actions .primary:hover { background:#941b30 }

@@ -14,7 +14,7 @@
 .library .profile-dialog { width:min(500px,100% - 32px); max-height:90dvh; overflow-y:auto; overscroll-behavior:contain }
 .library .profile-dialog h2 { font:calc(32px + var(--ui-step)) var(--font-heading) }
 .library .profile-dialog .lib-row { margin:0 }
-.library .profile-dialog .lib-row button, .profile-identity button {
+.profile-identity button {
   padding:0; width:44px; height:44px; flex:none; border-radius:50%; color:var(--muted);
 }
 .profile-identity .profile-avatar { width:56px; height:56px; font-size:19px }

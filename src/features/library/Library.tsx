@@ -208,7 +208,7 @@ export default function LibraryPage() {
         <div className="lib-row">
           <h2 id="panel-title">{panel==='purge'?'Delete permanently?':panel === 'profile' ? 'Profile' : panel === 'folder' ? 'New folder' :
             panel === 'rename' ? 'Rename resume' : panel === 'move' ? 'Move to folder' : selectedItem?.title}</h2>
-          <button aria-label="Close" onClick={() => dialog.current?.close()}>×</button>
+          <button className="dialog-close" aria-label="Close" onClick={() => dialog.current?.close()}>×</button>
         </div>
         {panel==='purge' && removal && <>
           <p id="purge-info">“{removal.title}” will be permanently deleted from {session.user?'your account':'this browser'}. This can’t be undone.</p>
