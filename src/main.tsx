@@ -10,6 +10,7 @@ import { AccountGate } from './components/AccountGate'
 
 const path = location.pathname.replace(/\/+$/, '')
 const Page = path === '/start' ? lazy(() => import('./features/onboarding/Onboarding'))
+  : path === '/analyze' ? lazy(() => import('./features/analyzer/Analyzer'))
   : path === '/settings' ? lazy(() => import('./features/settings/Settings'))
   : path.startsWith('/editor/') ? lazy(() => import('./features/editor/Editor'))
   : path === '/resumes' ? lazy(() => import('./features/library/Library'))
@@ -34,7 +35,7 @@ createRoot(document.getElementById('root')!).render(
     <PageBoundary>
       <ToastHost/>
       <ConfirmProvider><Suspense fallback={<Skeleton/>}>
-        {path==='/start'||path==='/resumes'||path.startsWith('/editor/')?<AccountGate><Page/></AccountGate>:<Page/>}
+        {path==='/start'||path==='/resumes'||path==='/analyze'||path.startsWith('/editor/')?<AccountGate><Page/></AccountGate>:<Page/>}
       </Suspense></ConfirmProvider>
     </PageBoundary>
   </StrictMode>

@@ -128,8 +128,8 @@ function Fields({section,change}: {section:Section;change:Change}) {
   </div>
 }
 
-export function Blocks({doc,change,active,select}:Props) {
-  const [kind,setKind] = useState<Section['type']>('Projects')
+export function Blocks({doc,change,active,select,initialKind}:Props & {initialKind?:Section['type']}) {
+  const [kind,setKind] = useState<Section['type']>(initialKind??'Projects')
   return <div className="blocks">
     <SortableList items={doc.sections} label={s=>s.heading || s.type} move={(a,b)=>change(d=>moveNode(d.sections,a,b))}>
       {(s,_,grip)=><>

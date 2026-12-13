@@ -11,7 +11,7 @@ import { browserMeasure,paginate } from '../../layout/pages'
 import { StylePanel } from './StylePanel'
 import { ExportDialog } from './ExportDialog'
 import { Preview } from '../library/Preview'
-import { newLine, newSection, newEntry, withContactFields, type Resume } from '../../domain/resume'
+import { kinds, newLine, newSection, newEntry, withContactFields, type Resume } from '../../domain/resume'
 import { storageMessage } from '../../storage/guest'
 import { openResume } from '../../storage/account'
 import { Blocks, Guided } from './Blocks'
@@ -71,7 +71,18 @@ function Workspace({initial,pending}:{initial:Resume;pending:boolean}) {
       <path d="M15 5l4 4M4 16 17 3a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1z"/>
     </svg>
   </button>
-  const [active,select] = useState(doc.sections[0]?.id ?? '')
+  const [target]=useState(()=>{
+    const params=new URLSearchParams(location.search)
+    const type=kinds.find(k=>k===params.get('section'))
+    if(!type||params.get('from')!=='analyzer') return
+    const node=params.get('node')
+    const section=initial.sections.find(s=>s.id===node||s.entries.some(e=>[...e.lines,...e.bullets].some(l=>l.id===node)))
+      ??initial.sections.find(s=>s.type===type&&s.visible)??initial.sections.find(s=>s.type===type)
+    let advice=''
+    try{advice=sessionStorage.getItem('retouch.fix.'+initial.id)??''}catch{}
+    return {type,node,section,advice}
+  })
+  const [active,select] = useState(target?.section?.id ?? (target?'':doc.sections[0]?.id ?? ''))
   const [tab,setTab] = useState('Blocks')
   const [preview,setPreview] = useState(false)
   const [selected,choose]=useState('')
@@ -88,6 +99,17 @@ function Workspace({initial,pending}:{initial:Resume;pending:boolean}) {
   const pages=useMemo(()=>loaded===doc.style.font && (paged || exporting)
     ?paginate(doc,browserMeasure()):undefined,[doc,loaded,paged,exporting])
   const panel = useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    if(!target) return
+    const frame=requestAnimationFrame(()=>{
+      const fields=panel.current?.querySelectorAll<HTMLElement>('[data-node]')
+      const field=Array.from(fields??[]).find(el=>el.dataset.node===target.node)
+      const start=field??panel.current?.querySelector<HTMLElement>(target.section?'.expanded button':'.add-section select')
+      start?.focus({preventScroll:true})
+      start?.scrollIntoView({block:'center'})
+    })
+    return ()=>cancelAnimationFrame(frame)
+  },[target])
   useEffect(()=>{
     if(doc.template==='Photo') {
       panel.current?.scrollTo(0,0)
@@ -195,11 +217,15 @@ function Workspace({initial,pending}:{initial:Resume;pending:boolean}) {
           <strong>Resume strength {score}%</strong>
           {next ? <button onClick={followSuggestion}>{next[2]}</button> : <small>Core fields complete</small>}
           <progress max="100" value={score} aria-label="Resume strength"/>
-          <EditorUsage/>
+          <div className="editor-analysis">
+            <EditorUsage/>
+            <a href={'/analyze?id='+doc.id} onClick={exit}>{target?'Check again':'Analyze resume'}</a>
+          </div>
+          {target?.advice && tab==='Blocks' && <small className="fix-tip">{target.advice}</small>}
         </div>
         <div className="panel-scroll" ref={panel}>
           {photo.controls}
-          {tab==='Blocks' ? <Blocks {...props}/> : tab==='Guided' ? <Guided {...props}/> :
+          {tab==='Blocks' ? <Blocks {...props} initialKind={target?.type}/> : tab==='Guided' ? <Guided {...props}/> :
             <StylePanel {...{doc,change,selected,choose}}/>}
         </div>
       </aside>

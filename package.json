@@ -10,7 +10,7 @@
     "release": "npm test && npm run build && node scripts/release.mjs",
     "preview": "vite preview",
     "test": "vitest run tests/unit",
-    "test:e2e": "node tests/e2e/landing.mjs && node tests/e2e/library.mjs && node tests/e2e/editor.mjs && node tests/e2e/exports.mjs && node tests/e2e/import.mjs && vitest run tests/e2e/accounts.test.ts"
+    "test:e2e": "node tests/e2e/landing.mjs && node tests/e2e/library.mjs && node tests/e2e/analyzer.mjs && node tests/e2e/editor.mjs && node tests/e2e/exports.mjs && node tests/e2e/import.mjs && vitest run tests/e2e/accounts.test.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

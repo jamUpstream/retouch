@@ -16,7 +16,7 @@ export async function api(req:Request,env:Env):Promise<Response>{
     if((method==='POST' && path==='/api/ai') || (method==='GET' && path==='/api/ai/usage')){
       if((req.headers.get('X-Retouch-Account')||null)!==(active?.user.id??null))
         throw new Problem(403,'Your account changed. Refresh before requesting suggestions.')
-      return method==='GET'?json(await usage(req,env,active?.user.id)):await suggest(req,env,active?.user.id)
+      return method==='GET'?json(await usage(req,env,active?.user.id,false,url.searchParams.get('task')==='scan')):await suggest(req,env,active?.user.id)
     }
     if(method==='GET' && path==='/api/session') return json({user:active?.user??null,google:configured(env,url)})
     if(!active) throw new Problem(401,'Sign in again to sync. Keep this tab open.')

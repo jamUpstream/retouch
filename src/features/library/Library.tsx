@@ -143,7 +143,10 @@ export default function LibraryPage() {
           'Sign in to move this browser’s resumes and Trash to your account.':'Saved on this device only.'}</p><GoogleOption/></div>}
         {migrationError && <div className="guest-note" role="alert"><p>{migrationError}</p>
           <button onClick={()=>location.reload()}>Retry transfer</button></div>}
-        <div className="tools"><ImportResume initiallyOpen={importOnLoad} folder={activeFolder?.id}/><a className="text-link" href={createURL}>Start from a template</a></div>
+        <div className="tools"><ImportResume initiallyOpen={importOnLoad} folder={activeFolder?.id}/>
+          <a className="text-link" href="/analyze">Resume analyzer</a>
+          <a className="text-link" href={createURL}>Start from a template</a>
+        </div>
         <div className="lib-row">
           <div className="folder-title">
             <h2>{folders.find(f => f.id === folder)?.name}</h2>
@@ -172,6 +175,7 @@ export default function LibraryPage() {
               </> :
                 <>
                   <button onClick={()=>{select(id); open('rename')}}>Rename</button>
+                  <button onClick={()=>location.assign('/analyze?id='+id)}>Analyze resume</button>
                   <button onClick={()=>save({type:'duplicate',id},'Copy saved.')}>Duplicate</button>
                   <button onClick={()=>{select(id); open('move')}}>Move to folder</button>
                   {previous && <button onClick={()=>save({type:'order',id,over:previous.id},'Order saved.')}>Move earlier</button>}

@@ -60,6 +60,14 @@ The Latin fonts in `public/fonts` are static Fontsource faces converted from WOF
 
 Guest resumes are local to this browser profile and origin. Clearing site data removes them. Talk it out creates one Experience bullet per nonempty line.
 
+## Resume analyzer
+
+Open **Check my resume** on the landing page, **Resume analyzer** in My resumes or **Analyze resume** in the editor. Select a saved resume or review an uploaded file. Basic checks run locally and are unlimited. The displayed score is the percentage of checks passed for contact details, structure, experience and writing. It estimates content readiness. It cannot predict employer decisions or check an uploaded file’s original formatting. Job keyword overlap uses up to 40 distinct terms and does not change the score.
+
+**Fix now** opens the same document for editing. Reviewed uploads are saved as new resumes only when you choose to edit them. Check again from the editor to compare scores in the same browser tab. No changes are applied automatically.
+
+**Run AI scan** is optional. Review the outgoing text first. Personal info sections and hidden lines are omitted, but personal details elsewhere may remain. Each attempt counts toward a daily scan allowance of 1 per guest network or 5 per signed-in account, separate from writing allowances. Both features share the same 50-request daily pool. All allowances reset at midnight UTC.
+
 ## Optional AI suggestions
 
 Use **Turn notes into bullets** in setup, **Improve summary** or **Retouch this line** in the editor, or **Edit extracted text → Suggest section headings** during import. To tailor a summary or bullet, paste a job description in the review dialog. Missing keywords refer to that passage only. Review the wording and facts yourself. The word checks are conservative and cannot verify meaning. Accepting an editor suggestion makes one undoable edit. For imports, accept and then rebuild sections to review the result before saving.

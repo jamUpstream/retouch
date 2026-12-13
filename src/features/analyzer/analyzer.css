@@ -1,0 +1,54 @@
+.analyzer { max-width:1160px; margin:auto; padding:0 clamp(16px,4vw,48px) 72px; font-size:calc(17px + var(--ui-step)); line-height:1.5 }
+.analyzer header { display:flex; justify-content:space-between; align-items:center; height:76px; border-bottom:1px solid var(--line) }
+.analyzer header > span { font:italic 26px var(--font-heading) }
+.analyzer header span span { color:var(--violet) }
+.analyzer h1 { margin:clamp(32px,5vw,56px) 0 8px; font-size:clamp(38px,5vw,56px); letter-spacing:-.035em }
+.analyzer h2 { margin:0; font:400 29px/1.15 var(--font-heading); letter-spacing:-.02em }
+.analyzer small { display:block; font-size:13px }
+.analysis-grid { display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); align-items:start; gap:28px; margin-top:32px }
+.analysis-grid section,.analysis-results,.analysis-input fieldset,.uploaded { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; margin:0; min-width:0 }
+.analysis-results { outline:none; scroll-margin:18px }
+.analysis-grid section { border:1px solid var(--line); padding:clamp(20px,2.5vw,32px); border-radius:20px }
+.analysis-grid .analysis-intro { background:var(--soft); border-color:transparent; gap:24px }
+.analysis-intro div + div { border-top:1px solid var(--line); padding-top:20px }
+.analysis-input fieldset { border:none; padding:0 }
+.analysis-input label { font-weight:550; display:grid; gap:8px }
+.analysis-input :is(select,textarea) { font-weight:400 }
+.analysis-input .import-area { padding:26px 16px; text-align:center }
+.analyzer button { justify-self:start; color:var(--violet); font-weight:550; font-size:14px }
+.analyzer .primary { justify-self:stretch; color:white; font-size:16px; min-height:48px }
+.analyzer button:disabled { opacity:.55; cursor:default }
+.analyzer .primary + small { text-align:center; margin-top:-8px }
+.uploaded { gap:6px; border-radius:12px; background:var(--soft); padding:16px }
+.score-head,.finding { display:flex; align-items:center; gap:20px }
+.score-ring { display:grid; place-items:center; width:108px; aspect-ratio:1; flex:none; border-radius:50%; padding:8px }
+.score-ring > div { width:100%; height:100%; border-radius:50%; display:grid; justify-items:center; align-content:center; background:var(--bg); color:var(--muted); font-size:13px }
+.score-ring strong { font:40px/1 var(--font-heading); color:var(--ink) }
+.score-row { display:grid; grid-template-columns:minmax(145px,1fr) 1fr auto; align-items:center; gap:12px; font-size:14px; font-variant-numeric:tabular-nums }
+.score-row progress { height:7px; width:100%; min-width:0; border:0; border-radius:8px; background:var(--soft); overflow:hidden; accent-color:var(--primary) }
+.score-row progress::-webkit-progress-bar { background:var(--soft) }
+.score-row progress::-webkit-progress-value { background:var(--primary); border-radius:8px }
+.finding { justify-content:space-between; border-top:1px solid var(--line); padding-top:16px }
+.finding button { flex:none }
+.finding blockquote { margin:8px 0; padding-left:12px; border-left:2px solid var(--violet); max-height:9em; overflow:auto }
+.keyword-list { display:flex; flex-wrap:wrap; gap:8px }
+.keyword-list span { padding:5px 12px; border-radius:20px; background:var(--soft); color:var(--violet); max-width:100% }
+.analyzer summary { color:var(--violet); cursor:pointer }
+.analyzer pre { white-space:pre-wrap; max-height:260px; overflow:auto; background:var(--soft); border-radius:10px; padding:14px; font:14px/1.6 var(--font-ui) }
+.analyzer .ai-working { padding:0 }
+@media(max-width:800px){
+  .analysis-grid { grid-template-columns:minmax(0,1fr); margin-top:24px; gap:20px }
+  .analyzer { max-width:620px }
+  .analyzer header { height:64px }
+  .score-head { gap:14px }
+  .score-ring { width:86px; padding:6px }
+  .score-ring strong { font-size:32px }
+  .score-row { grid-template-columns:1fr auto; gap:6px }
+  .score-row progress { grid-row:2; grid-column:1/-1 }
+  .finding { align-items:start; flex-direction:column; gap:12px }
+}
+@media(prefers-reduced-motion:no-preference){
+  .analysis-results section { animation:analysis-enter .22s var(--ease) backwards }
+  .analysis-results section:nth-child(n+2) { animation-delay:65ms }
+  @keyframes analysis-enter { from { opacity:0; transform:translateY(5px) } }
+}

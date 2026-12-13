@@ -2,7 +2,7 @@ import {useEffect,useState,useSyncExternalStore} from 'react'
 import {session} from '../../storage/account'
 import './usage.css'
 
-type Usage={limit:number;personalRemaining:number;siteRemaining:number;remaining:number;reset:number}
+export type Usage={limit:number;personalRemaining:number;siteRemaining:number;remaining:number;reset:number}
 let snapshot:Usage|null|undefined
 let revision=0
 const listeners=new Set<()=>void>()
@@ -20,13 +20,16 @@ export function updateUsage(data:Usage){
   const {limit,personalRemaining,siteRemaining,remaining,reset}=data
   publish({limit,personalRemaining,siteRemaining,remaining,reset})
 }
+export async function readUsage(scan=false):Promise<Usage>{
+  const res=await fetch('/api/ai/usage'+(scan?'?task=scan':''),{cache:'no-store',signal:AbortSignal.timeout(6000),
+    headers:{'X-Retouch-Account':session.user?.id??''}})
+  if(!res.ok) throw Error()
+  return res.json()
+}
 export async function refreshUsage(){
   const id=++revision
   try{
-    const res=await fetch('/api/ai/usage',{cache:'no-store',signal:AbortSignal.timeout(6000),
-      headers:{'X-Retouch-Account':session.user?.id??''}})
-    if(!res.ok) throw Error()
-    const result=await res.json()
+    const result=await readUsage()
     if(id===revision) updateUsage(result)
   }catch{ if(id===revision) publish(null) }
 }

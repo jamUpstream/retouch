@@ -141,8 +141,12 @@ function AiHelp(){
     <aside className="ai-limits">
       <span><b>3</b>a day per guest network</span>
       <span><b>10</b>a day signed in</span>
-      <p><strong>Free AI requests.</strong> Everyone shares a daily total of 50. Once it runs out, AI pauses until midnight UTC. You can still edit and export.</p>
+      <p><strong>Free writing requests.</strong> AI scans allow 1 per guest network or 5 per account daily. Both share 50 requests sitewide and reset at midnight UTC. Editing, exports and basic checks stay available.</p>
     </aside>
+    <article className="analyze-link">
+      <div><h3>How does your resume read?</h3><p>Check your score, find missing keywords and see what to edit. Basic checks are free and unlimited.</p></div>
+      <a className="primary" href="/analyze">Check my resume</a>
+    </article>
   </section>
 }
 
@@ -158,7 +162,7 @@ function Landing() {
         if (entry.boundingClientRect.top > 0) entry.target.classList.add('entered')
       }
     })
-    const targets = 'main h2, .examples > div, .trio > div, .ai-limits, #files p, .gallery, .closing a, footer > *'
+    const targets = 'main h2, .examples > div, .trio > div, .ai-limits, .analyze-link, #files p, .gallery, .closing a, footer > *'
     document.querySelectorAll(targets).forEach(item => {
       item.classList.add('pending-reveal')
       observer.observe(item)
