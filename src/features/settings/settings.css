@@ -1,0 +1,28 @@
+.preferences { max-width: 980px; margin: auto; padding: 18px 28px 58px; font-size: max(13px, calc(15px + var(--ui-step))) }
+.preferences header { display: flex; justify-content: space-between; gap: 12px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px }
+.preferences h1 { margin: 42px 0 7px }
+.preferences h2 { margin: calc(36px + var(--ui-space)) 0 16px; font-size: max(13px, calc(18px + var(--ui-step))) }
+.pref-group { border: 1px solid var(--line); border-radius: 18px; padding: 0 25px }
+.pref-row { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: calc(24px + var(--ui-space)) 0 }
+.pref-row + .pref-row { border-top: 1px solid var(--line) }
+.pref-row strong { font-size: max(13px, calc(16px + var(--ui-step))) }
+.pref-row small,.pref-row p { display: block; margin-top: 6px; font-size: max(13px, calc(15px + var(--ui-step))); max-width: 60ch }
+.preferences .pref-row select { max-width: 188px; min-height: max(44px, calc(48px + var(--ui-space))); flex-shrink: 0; font-size: max(13px, calc(15px + var(--ui-step))) }
+.theme-picker { display: grid; grid-template-columns: repeat(3,1fr); flex: none; min-width: 276px; background: var(--soft); border-radius: 28px; padding: 4px }
+.theme-picker button { border: none; white-space: nowrap }
+.preferences .theme-picker [aria-pressed=true] { background: var(--bg); color: var(--violet); font-weight: 600; box-shadow: 0 2px 6px #1c182613 }
+.preferences .pref-row input[role=switch] { appearance: none; border: 0; margin: 0; background: var(--muted); width: 48px; flex: none; min-height: 28px; padding: 3px; border-radius: 14px; cursor: pointer }
+.pref-row input[role=switch]::after { content: ''; display: block; width: 22px; height: 22px; background: white; border-radius: 50% }
+.preferences .pref-row input[role=switch]:checked { background: var(--primary) }
+.pref-row input[role=switch]:checked::after { transform: translateX(20px) }
+@media(max-width:720px) {
+  .preferences { padding: 12px 16px 48px; font-size: max(13px, calc(14px + var(--ui-step))) }
+  .preferences h1 { margin-top: 28px }
+  .preferences h2 { margin: 28px 0 12px; font-size: max(13px, calc(18px + var(--ui-step))) }
+  .pref-group { padding-inline: 16px }
+  .pref-row { gap: 14px; padding-block: calc(18px + var(--ui-space)) }
+  .pref-row:not(:has(input)) { flex-direction: column; align-items: stretch }
+  .preferences .pref-row select { max-width: none; font-size: max(16px, calc(15px + var(--ui-step))) }
+  .theme-picker { min-width: 0 }
+  .theme-picker button { padding-inline: 3px }
+}

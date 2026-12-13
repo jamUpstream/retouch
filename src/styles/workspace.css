@@ -1,0 +1,71 @@
+.workspace { min-height: 100dvh; font-size: max(13px,calc(clamp(14px,1.15vw,15px) + var(--ui-step))); overflow-wrap: anywhere }
+.settings-link { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 24px; color: var(--muted) }
+.settings-link:hover { background: var(--soft); color: var(--violet) }
+.editor-bar .settings-link span, .lib-head .settings-link span, .setup .settings-link span { display: none }
+.workspace h1 { font: 400 calc(clamp(30px, 4.5vw, 40px) + 2 * var(--ui-step))/1.12 var(--font-heading); letter-spacing: -.02em }
+.workspace p, .workspace small { color: var(--muted); line-height: 1.6 }
+.workspace small { font-size: max(12px,calc(clamp(13px,1vw,14px) + var(--ui-step))) }
+.workspace :where(input:not([type=file]),textarea,select) {
+  width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 10px;
+  background-color: var(--bg); border: 1px solid var(--line); font-size: max(16px,calc(16px + var(--ui-step)));
+}
+.workspace textarea { resize: vertical; min-height: 120px; line-height: 1.55 }
+.workspace select:not([multiple]) {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' fill='none' stroke='%237D6AA8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  padding-right: 36px;
+  cursor: pointer;
+}
+@media (min-width:801px) {
+  .workspace { --tap-min:40px }
+  .workspace :where(input:not([type=file]),textarea,select) { min-height:40px; padding-block:9px; font-size:max(14px,calc(16px + var(--ui-step))) }
+  .workspace .text-link, .workspace .settings-link { min-height:40px }
+}
+@media (forced-colors:active) {
+  .workspace select:not([multiple]) { appearance: auto; background-image: none }
+}
+.options-trigger { width: 44px; flex: none; padding: 0; border: none; color: var(--muted); -webkit-tap-highlight-color: transparent }
+.options-popup:focus { outline: none }
+.workspace .options-trigger:is(:hover,[aria-expanded=true]) { color: var(--violet); background: var(--soft) }
+.options-popup {
+  position: fixed; inset: auto; margin: 0; width: min(244px,100vw - 16px); max-height: calc(100dvh - 16px);
+  padding: 8px; border-radius: 14px; border: 1px solid var(--line); color: var(--ink);
+  background: var(--bg); box-shadow: 0 6px 24px #20123720, 0 2px 6px #2012370d;
+}
+.options-popup button { width: 100%; border: none; border-radius: 8px; justify-content: start; padding-inline: 12px }
+.options-popup button:is(:hover,:focus-visible) { background: var(--soft); outline-offset: -2px }
+.options-popup .destructive { color: #b32b42; margin-top: 5px; position: relative }
+.options-popup .destructive::before { content: ''; position: absolute; inset: -3px 8px auto; height: 1px; background: var(--line) }
+[data-theme=dark] .options-popup .destructive { color: #ff9cae }
+@media (prefers-reduced-motion:no-preference) {
+  .options-popup:popover-open { transition: opacity 130ms ease, transform 160ms var(--ease) }
+  @starting-style { .options-popup:popover-open { opacity: 0; transform: scale(.96) } }
+}
+.workspace [aria-pressed=true], .workspace .over { background: var(--soft); border-color: var(--violet) }
+.workspace button:disabled { cursor: default; opacity: .55 }
+.workspace [role=alert]:not(.toast *) { color: var(--ink); background: var(--soft); padding: 12px; border-radius: 10px }
+.workspace .text-link { color: var(--violet); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px }
+.import-area { background: var(--soft); border: 2px dashed var(--line); border-radius: 16px; padding: 20px }
+.import-area label { display: grid; gap: 6px; font-weight: 600; cursor: pointer; position: relative }
+.import-area span { color: var(--muted); font-weight: 400 }
+.import-area input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer }
+.import-area:focus-within { outline: 2px solid var(--violet) }
+.import-area p { margin-top: 10px }
+@media (hover:hover) {
+  .workspace button:not(:disabled):hover { border-color: var(--violet) }
+  .workspace .primary:hover { background: #5a37cc }
+  .text-link:hover { text-decoration: underline }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .workspace button, .workspace .primary { transition: background-color 160ms ease, border-color 160ms ease, transform 140ms var(--ease) }
+  .workspace button:not(:disabled):not(:where(.section-delete,.line-delete)):active, .workspace .primary:active { transform: scale(.98) }
+}
+.back-link {
+  color:var(--ink); white-space:nowrap; gap:8px; min-width:max-content;
+  font-size:max(13px,calc(clamp(14px,1.15vw,15px) + var(--ui-step))); font-weight:600;
+}
+.back-link:hover { color:var(--violet) }
+@media (max-width:800px) { .back-link { font-size:13px; gap:4px } }
+@media (max-width:370px) { .back-link { font-size:12px; gap:2px } }

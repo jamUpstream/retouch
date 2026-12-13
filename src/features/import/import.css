@@ -1,0 +1,54 @@
+.workspace.import-dialog {
+  width:min(628px,100% - 32px); min-height:0; max-height:min(790px,90dvh);
+  padding:0; color:var(--ink); background:var(--bg); margin:auto; border:1px solid var(--line);
+  border-radius:22px; box-shadow:var(--paper-shadow); overflow:hidden;
+  --pad:clamp(16px,2.7vw,29px);
+}
+.import-dialog[open] { display:flex; flex-direction:column }
+.import-dialog::backdrop { background:#100c2366 }
+.import-heading,.import-actions,.reviewed { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.import-heading { padding:20px var(--pad) 12px }
+.import-heading h2 { margin:0; font:400 clamp(26px,3.6vw,34px)/1.15 var(--font-heading); outline:none }
+.import-heading button { width:44px; flex:none; padding:0; font-size:22px }
+.import-scroll { padding:8px var(--pad) 24px; overflow:auto; overscroll-behavior:contain; display:grid; grid-template-columns:minmax(0,1fr); gap:16px }
+.import-dialog .import-area { text-align:center; padding:32px 16px }
+.import-dialog details { border:1px solid var(--line); border-radius:14px; padding:0 16px }
+.import-dialog summary { cursor:pointer; padding:16px 42px 16px 0; font-weight:600; overflow-wrap:anywhere }
+.review-section { position:relative }
+.review-section > .import-trash { position:absolute; top:6px; right:6px }
+.review-field { display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:6px; align-items:end }
+.review-entry-title,.import-undo { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.import-undo { margin:0 var(--pad) 4px; background:var(--soft); border-radius:12px; padding:0 8px 0 14px }
+.import-undo span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.import-undo button { color:var(--violet); font-weight:600; border:none; padding:0 10px }
+.import-dialog .import-trash { width:44px; height:44px; flex:none; padding:0; border:0; border-radius:50%; color:var(--muted); font-size:18px }
+.import-dialog .import-trash:is(:hover,:focus-visible) { background:#fff1f2; color:#b42339 }
+@media (hover:hover) and (pointer:fine) {
+  .review-field:not(:hover,:focus-within) .import-trash { opacity:0; pointer-events:none }
+}
+.review-field label { min-width:0 }
+.review-field textarea { width:100% }
+.import-dialog summary small { margin:4px 0 0 18px; font-weight:400; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.import-dialog details[open] summary small { display:none }
+.import-dialog details[open] { padding-bottom:18px }
+.import-dialog label { display:grid; gap:7px; color:var(--muted) }
+.import-dialog :is(input,textarea) { color:var(--ink) }
+.import-dialog textarea { min-height:46px; max-height:32dvh; field-sizing:content; line-height:1.5 }
+.review-entry { display:grid; gap:14px }
+.review-entry + .review-entry, .import-dialog details > label + .review-entry { margin-top:16px }
+.detected { display:flex; align-items:center; gap:4px 16px; justify-content:space-between; flex-wrap:wrap; background:var(--soft); border-radius:12px; padding:8px 16px }
+.detected button { border:none; padding:0; color:var(--violet); font-weight:600 }
+.manual-import { display:grid; gap:16px }
+.import-dialog .manual-import textarea { min-height:36dvh; max-height:46dvh; field-sizing:fixed }
+.import-actions { padding:18px var(--pad); border-top:1px solid var(--line); flex-wrap:wrap }
+.import-actions button:first-child { margin-right:auto }
+.import-actions .primary { min-height:48px }
+.reviewed { background:var(--soft); padding:16px; border-radius:14px; flex-wrap:wrap }
+@media (max-width:560px) {
+  .workspace.import-dialog { width:calc(100% - 16px); max-height:96dvh; --pad:14px }
+  .import-actions { gap:8px; padding-block:12px }
+  .import-actions button { padding-inline:12px }
+  .import-actions .primary { width:100% }
+  .import-dialog details { padding-inline:12px }
+}
+

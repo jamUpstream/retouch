@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Retouch — Your experience, retouched.</title>
+  <meta name="description" content="Build a resume in your own words. Edit on the page, rearrange sections and explore three templates." />
+  <link rel="icon" href="/mark.svg" />
+  <script>
+    const systemDark = matchMedia('(prefers-color-scheme: dark)')
+    function applyPreferences() {
+      try {
+        const theme = localStorage.getItem('retouch.theme')
+        const root = document.documentElement
+        const size = localStorage.getItem('retouch.interfaceSize')
+        root.dataset.size = size === 'standard' || size === 'large' ? size : 'compact'
+        root.dataset.theme = theme === 'dark' || (theme === 'system' && systemDark.matches) ? 'dark' : 'light'
+        root.dataset.motion = localStorage.getItem('retouch.reducedMotion') === 'true' ? 'reduce' : 'auto'
+      } catch {}
+    }
+    applyPreferences()
+    systemDark.addEventListener('change', applyPreferences)
+    window.addEventListener('retouch-preferences', applyPreferences)
+    window.addEventListener('storage', applyPreferences)
+    window.addEventListener('pageshow', applyPreferences)
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

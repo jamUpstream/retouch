@@ -1,0 +1,6 @@
+.preview header { display: flex; gap: 16px; justify-content: space-between; align-items: center; flex-wrap: wrap }
+.preview { padding: clamp(16px,3vw,36px); max-width: 936px; margin: auto }
+.preview main { margin: clamp(28px,3.6vw,54px) 0 }
+.preview main > p { margin-block:12px 32px }
+.preview-page { display:grid; gap:24px; max-width:684px; margin:24px auto }
+.preview-page svg { display:block; width:100%; height:auto; background:white; box-shadow:var(--paper-shadow); letter-spacing:normal }

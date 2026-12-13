@@ -1,0 +1,43 @@
+.setup { padding: clamp(14px,2.2vw,32px); display: flex; flex-direction: column }
+.setup header { width:min(100%,1296px); margin-inline:auto }
+.setup header, .steps { display: flex; gap: 14px; align-items: center; justify-content: space-between }
+.setup .brand { margin-right: auto; font-size: 24px }
+.setup progress, .setup form { width: min(100%,var(--setup-width)); margin: 0 auto }
+.setup progress { appearance: none; border: none; background: var(--soft); height: 6px; border-radius: 4px; overflow: hidden; margin-top: 14px; accent-color: var(--primary) }
+.setup progress::-webkit-progress-bar { background: var(--soft) }
+.setup progress::-webkit-progress-value { background: var(--primary); border-radius: 4px }
+.setup form { display: flex; flex-direction: column; flex: 1 }
+.setup main { margin: auto 0; display: grid; grid-template-columns:minmax(0,1fr); gap: calc(clamp(22px,3vh,29px) + var(--ui-space)); text-align: center; padding: clamp(32px,5.4vh,65px) 0 }
+.workspace.setup h1 { font-size: calc(clamp(33px,4.5vw,52px) + 2 * var(--ui-step)); outline: none; text-wrap:balance }
+.setup p { font-size: calc(clamp(16px,1.3vw,18px) + var(--ui-step)); text-wrap:pretty }
+.setup .google-option button { width: 100%; min-height: 52px }
+.setup .text-link { justify-self: center }
+.setup .examples { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center }
+.setup .choices { display: grid; gap: calc(16px + var(--ui-space)) }
+.choices button, .looks button { min-height: 50px; border-radius: 14px; font-weight: 600 }
+.looks { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(10px,1.6vw,24px) }
+.looks button { flex-direction: column; gap: 14px; padding: 14px 8px; -webkit-tap-highlight-color:transparent }
+.looks .thumbnail { width:min(100%,126px) }
+@media(max-width:460px) {
+  .looks { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .looks .thumbnail { width:min(100%,98px) }
+}
+.steps { padding: 16px 0 max(8px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line) }
+.steps .primary { min-height: 46px }
+@media(min-width:721px) {
+  .setup .brand { font-size:27px }
+  .setup progress { margin-top:24px }
+  .setup .examples { gap:14px }
+  .setup .choices button { min-height:calc(62px + var(--ui-space)) }
+  .setup .looks button { padding:16px 12px; gap:16px }
+  .setup input { min-height:52px; padding-inline:20px }
+  .setup textarea { min-height:152px; padding:18px 20px }
+  .setup .google-option button, .setup .primary { min-height:50px; border-radius:30px }
+  .setup .steps { padding-top:24px }
+  .steps button { min-width:124px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .setup main { animation: enter-step 200ms var(--ease) }
+  .setup progress::-webkit-progress-value { transition: width 200ms var(--ease) }
+  @keyframes enter-step { from { opacity: .4; transform: translateY(6px) } }
+}

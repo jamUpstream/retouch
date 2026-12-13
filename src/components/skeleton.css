@@ -1,0 +1,29 @@
+.skeleton { min-height: 100dvh; pointer-events: none }
+.skeleton i { display: block; background: var(--soft); border-radius: 12px; height: 44px }
+.sk-top { display: flex; align-items: center; justify-content: space-between; height: 65px; padding: 0 16px; border-bottom: 1px solid var(--line) }
+.sk-top i { width: min(30vw,180px); height: 24px }
+.sk-top i:last-child { height: 40px; border-radius: 24px }
+.sk-body { display: grid; grid-template-columns: var(--editor-rail) 1fr }
+.sk-lines { display: grid; align-content: start; gap: 24px; padding: 20px }
+.sk-lines i:first-child { border-radius: 28px; height: 52px }
+.sk-lines i:nth-child(2) { width: 68%; height: 14px }
+.sk-lines i:nth-child(3) { height: 58px }
+.sk-lines i:nth-child(5) { width: 82% }
+.sk-canvas { background: var(--soft); height: calc(100dvh - 65px); padding: 76px 24px 0; overflow: hidden }
+.sk-canvas .sk-lines { margin: auto; background: var(--bg); max-width: 680px; min-height: 880px; padding: 56px }
+.sk-canvas i { height: 16px }
+.sk-canvas i:first-child { width: 60%; height: 36px }
+.sk-library .sk-body { grid-template-columns: var(--library-rail) 1fr }
+.sk-cards { padding: 36px; display: grid; grid-template-columns: repeat(3,1fr); gap: 18px }
+.sk-cards i { height: 240px }
+.sk-page .sk-body { display: block; max-width: var(--setup-width); margin: 16vh auto }
+@media(max-width:800px) {
+  .sk-body, .sk-library .sk-body { display: block }
+  .sk-canvas { display: none }
+  .sk-cards { padding: 16px; grid-template-columns: repeat(2,1fr) }
+  .sk-cards i:last-child { display: none }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .skeleton i { animation: loading-pulse 1.2s ease-in-out infinite alternate }
+  @keyframes loading-pulse { to { background-color: var(--line) } }
+}

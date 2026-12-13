@@ -1,0 +1,17 @@
+node_modules/
+dist/
+output/
+.playwright-cli/
+.env*
+.dev.vars*
+client_secret*.json
+.wrangler/
+*.tsbuildinfo
+*.log
+*.pem
+*.key
+*.sqlite*
+docs/mockup/
+docs/Retouch build prompt.md
+docs/DESIGN_BRIEF.md
+docs/PLAN.md
