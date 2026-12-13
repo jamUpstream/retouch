@@ -19,6 +19,7 @@
 }
 
 * { box-sizing: border-box }
+code, pre, kbd { font-variant-numeric:slashed-zero }
 :root { --ease: cubic-bezier(.2,.8,.2,1); background: var(--bg); color: var(--ink); font-family: var(--font-ui) }
 [data-theme="dark"] { color-scheme: dark }
 body, h1, h2, h3, p, ol { margin: 0 }

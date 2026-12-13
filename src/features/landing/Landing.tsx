@@ -87,7 +87,7 @@ function ExperienceDemo() {
     <textarea aria-label="Job title" rows={1} defaultValue="Marketing Associate · Manila, Philippines" placeholder="Job title"/>
     <hr/>
     <small>Experience</small>
-    <div><strong>Marketing Associate, Kapehan Co.</strong> · 2023 – Present</div>
+    <div><strong>Marketing Associate, Kapehan Co.</strong> <span className="example-dates">2023 – Present</span></div>
     <div className="example-line">Planned campaigns for six café openings across Metro Manila.</div>
     <div aria-live="polite" className={'bullet '+stage}>
       {stage==='review' && <s>{original}</s>}
@@ -174,10 +174,10 @@ function Landing() {
   return <main>
     <section className="hero">
       <div className="pitch">
-        <h1>Your experience, <em>retouched.</em></h1>
-        <p>Write it the way you’d say it. Retouch helps you turn it into a clear, polished resume, and you approve every change.</p>
-        <div className="actions">{buildLink}<a href="/resumes?import=1">Import my old one</a></div>
-        <p>No account needed. PDF, DOCX and TXT.</p>
+        <h1><span>Your experience,</span> <em>retouched.</em></h1>
+        <p>Turn rough notes into a resume. Edit right on the page and choose which AI suggestions to keep.</p>
+        <div className="actions">{buildLink}<a href="/resumes?import=1">Import resume</a></div>
+        <p>No account needed. Export PDF, DOCX or TXT.</p>
       </div>
       <ExperienceDemo/>
     </section>

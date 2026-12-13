@@ -65,13 +65,14 @@ main h2 { font-size:clamp(36px,4.5vw,52px); line-height:1.08; max-width:620px; t
 main h3 { font-size:clamp(25px,2vw,30px); line-height:1.14; margin-bottom:10px }
 main p, footer p { color:var(--muted); line-height:1.65 }
 .hero, #templates { background:var(--soft); display:grid; gap:clamp(32px,4vw,56px); grid-template-columns:minmax(0, .94fr) minmax(0,1fr) }
-.hero { min-height:calc(100dvh - var(--nav-height)); align-items:center; padding-block:clamp(52px,6vw,76px) }
-.pitch { display:grid; gap:24px; justify-items:start }
-.pitch h1 { font-size:clamp(54px,6.4vw,84px); line-height:.99 }
-.pitch p:first-of-type { max-width:42ch; font-size:calc(20px + var(--ui-step)) }
-.pitch p:last-child { font-size:14px }
+.hero { min-height:calc(100svh - var(--nav-height)); align-items:center; padding-block:clamp(52px,6vw,76px) }
+.pitch { display:grid; gap:24px; justify-items:start; container-type:inline-size }
+.pitch h1 { font-size:clamp(36px,13.6cqi,74px); line-height:1.02; letter-spacing:-.035em }
+.pitch h1 > * { display:block }
+.pitch p:first-of-type { max-width:41ch; font-size:calc(20px + var(--ui-step)); text-wrap:pretty }
+.pitch p:last-child { font-size:max(14px,calc(16px + var(--ui-step))); margin-top:-10px; font-weight:450; text-wrap:pretty }
 .actions { display:flex; flex-wrap:wrap; gap:12px }
-.pitch .actions a { display:inline-flex; align-items:center; min-height:52px; border-radius:32px; padding:0 24px; font-size:16px; font-weight:600 }
+.pitch .actions a { display:inline-flex; align-items:center; min-height:52px; border-radius:32px; padding:0 24px; font-size:16px; font-weight:600; white-space:nowrap }
 .actions a:not(.primary) { color:var(--violet); background:var(--bg); border:1px solid color-mix(in srgb,var(--violet) 32%,var(--bg)) }
 .paper,.gallery .thumbnail { color-scheme:light; background:white; color:#1a1726; border-radius:6px }
 .paper { padding:clamp(26px,3vw,40px); font-size:15px; line-height:1.55; box-shadow:0 30px 60px -24px #3d259647 }
@@ -80,12 +81,14 @@ main p, footer p { color:var(--muted); line-height:1.65 }
 .paper textarea { field-sizing:content; min-height:32px; color:#625c72; font-size:16px; line-height:1.5; resize:none }
 .paper hr { border:0; height:1px; background:#e6e2ef; margin:18px 0 24px }
 .paper small { display:block; margin-bottom:12px; font-weight:650; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:#5b38c9 }
+.example-dates { display:inline-block; color:#625c72; font-weight:450 }
+.example-dates::before { content:'· '; white-space:pre }
 .example-line { padding-left:17px; position:relative }
 .example-line::before { content:'•'; position:absolute; left:0 }
 .paper > .example-line { margin:12px 0 16px }
-.bullet { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; border-radius:8px; background:#fff8e6; padding:14px 16px }
+.bullet { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; border-radius:8px; background:#f1edfb; padding:14px 16px; box-shadow:inset 3px 0 var(--primary) }
 .bullet .example-line { flex:1 1 190px }
-.bullet.review { flex-direction:column; align-items:start; background:#f1edfb }
+.bullet.review { flex-direction:column; align-items:start }
 .review .example-line { flex:none; font-weight:600 }
 .bullet s { color:#625c72 }
 .bullet.accepted { background:#edf8f3 }
@@ -106,7 +109,7 @@ ol:has(:focus-visible) li { transition:none !important }
 .keywords span { border-radius:22px; font-size:14px; padding:7px 14px; background:var(--soft); color:var(--violet) }
 .keywords span:nth-child(n+3) { background:transparent; border:1px dashed var(--muted); color:var(--muted) }
 .quote,.answer { padding:10px 16px; font-size:14px; line-height:1.5 }
-.quote { border-radius:14px 14px 14px 4px; background:var(--soft) }
+.quote { border-radius:14px 14px 14px 4px; background:var(--soft); padding-inline:22px; text-indent:-.45em }
 .answer { margin-top:10px; align-self:end; border-radius:14px 14px 4px; background:var(--primary); color:white }
 .trio { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:32px }
 .trio > div { border-top:1px solid var(--line); padding-top:20px }
@@ -178,7 +181,6 @@ ol:has(:focus-visible) li { transition:none !important }
   .hero, .examples, #files, #templates { grid-template-columns:minmax(0,1fr) }
   .hero { gap:42px; align-content:center }
   .hero > *, #templates > * { width:100%; max-width:600px; margin-inline:auto }
-  .pitch h1 { font-size:clamp(44px,11.2vw,72px) }
   .pitch { gap:18px }
   .layout-picker { display:flex; flex-wrap:wrap; gap:4px }
   .layout-picker button { padding-inline:12px; min-height:44px; font-size:14px }
@@ -187,6 +189,8 @@ ol:has(:focus-visible) li { transition:none !important }
   #templates { gap:14px }
 }
 @media (max-width:670px) {
+  .example-dates { display:block }
+  .example-dates::before { content:none }
   .trio { grid-template-columns:minmax(0,1fr); gap:24px }
   .features { gap:30px }
   .back-top:not([hidden]) { right:12px }
@@ -222,6 +226,14 @@ ol:has(:focus-visible) li { transition:none !important }
   to { opacity: 1; transform: none }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .pitch h1 > *, .pitch > :not(h1), .hero > .paper {
+    animation:hero-intro 360ms var(--ease) backwards;
+  }
+  .pitch h1 em { animation-delay:55ms }
+  .pitch p:first-of-type { animation-delay:105ms }
+  .pitch .actions { animation-delay:150ms }
+  .pitch p:last-child, .hero > .paper { animation-delay:190ms }
+  .hero :is(.actions,.paper):focus-within { animation:none }
   header::before { transition: opacity 180ms var(--ease) }
   .pending-reveal:not(:focus-within) { opacity: .12 }
   .entered { animation: reveal 300ms var(--ease) 65ms backwards }
@@ -245,6 +257,10 @@ ol:has(:focus-visible) li { transition:none !important }
   .thumbnail { transition: transform 200ms var(--ease), box-shadow 200ms var(--ease) }
   button:active, .primary:active { transform: scale(.97) }
   li button:active { transform: none }
+}
+@keyframes hero-intro {
+  from { opacity:0; transform:translateY(10px) }
+  to { opacity:1; transform:none }
 }
 @media (prefers-reduced-motion: reduce) {
   li { transition: none !important }
