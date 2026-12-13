@@ -6,6 +6,20 @@ import {guestLibrary} from '../../src/storage/guest'
 
 const setup = {target:'Designer',level:'First job',template:'Centre',talk:'Designed a logo.'} as const
 
+test('deleting a folder preserves its resumes, Trash and other folders',()=>{
+  const library=emptyLibrary()
+  const id=library.folders[0]!.id,other=library.folders[1]!.id
+  const active=createResume(setup,id),trashed=createResume(setup,id)
+  trashed.deletedAt=Date.now()
+  library.resumes=[active,trashed,createResume(setup,other)]
+  const result=updateLibrary(library,{type:'deleteFolder',id})
+  expect(result.folders.map(f=>f.id)).toEqual([other])
+  expect(result.resumes.map(r=>r.folder)).toEqual([null,null,other])
+  expect(filterResumes(result,'trash').map(r=>r.id)).toEqual([trashed.id])
+  expect(filterResumes(result,'all')[0]).toMatchObject({id:active.id,sections:active.sections})
+  expect(()=>updateLibrary(result,{type:'deleteFolder',id})).toThrow()
+})
+
 test('saving a photo keeps its shape and clearing it removes the stored image',()=>{
   const doc=createResume({...setup,template:'Photo'})
   const library=updateLibrary(emptyLibrary(),{type:'create',resume:doc})

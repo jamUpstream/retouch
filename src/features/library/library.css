@@ -11,7 +11,10 @@
 .lib-head, .guest-note, .tools, .lib-row { display: flex; gap: 16px; justify-content: space-between; align-items: center; flex-wrap: wrap }
 .library .lib-head h1 { font-size: clamp(36px,3.25vw,50px) }
 .library .lib-head input { max-width: 360px; min-height:45px; border-radius: 28px; padding-inline: 20px }
-.lib-head .settings-link, .mobile-bar, main .lib-row button { display: none }
+.lib-head .settings-link, .mobile-bar, main .lib-row > button { display: none }
+.folder-title { display:flex; align-items:center; gap:6px; min-width:0; overflow-wrap:anywhere }
+.folder-title .options-popup .destructive { margin-top:0 }
+.folder-title .options-popup .destructive::before { display:none }
 .guest-note { padding: 16px 21px; border: 1px solid var(--line); border-radius: 14px }
 .tools { background: var(--soft); border: 2px dashed var(--line); border-radius: 16px; padding: calc(23px + var(--ui-space)) 28px }
 .tools:has(.over) { border-color: var(--violet) }
@@ -63,7 +66,7 @@
   .library { display: flex; flex-direction: column; align-items: stretch; gap: calc(20px + var(--ui-space)) }
   .lib-head { order: -1; gap: 12px }
   .library .lib-head h1 { font-size: 31px }
-  .lib-head .settings-link, main .lib-row button { display: inline-flex }
+  .lib-head .settings-link, main .lib-row > button { display: inline-flex }
   .library .lib-head input { max-width: none }
   .folders { display: flex; overflow-x: auto; scrollbar-width:none; margin: 0 -16px; padding: 4px 16px; gap: 8px }
   .folders::-webkit-scrollbar { display:none }

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { DndContext, PointerSensor, pointerWithin, useSensor, useSensors } from '@dnd-kit/core'
 import { SettingsLink } from '../../components/SettingsLink'
 import { useConfirm } from '../../components/ConfirmAction'
+import { OptionsMenu } from '../../components/OptionsMenu'
 import { toast } from '../../components/Toast'
 import { Skeleton } from '../../components/Skeleton'
 import { GoogleOption } from '../../components/GuestControls'
@@ -37,7 +38,11 @@ export default function LibraryPage() {
     document.title = 'My resumes · Retouch'
     let live = true
     function refresh() {
-      library().then(value => { if (live) {setData(value);setError('')} })
+      library().then(value => { if (live) {
+        setData(value)
+        setFolder(id=>id==='trash'||value.folders.some(f=>f.id===id)?id:'all')
+        setError('')
+      } })
         .catch(err => { if (live) setError(storageMessage(err)) })
     }
     refresh()
@@ -62,7 +67,8 @@ export default function LibraryPage() {
   const folders = [{id:'all',name:'All resumes'}, ...data.folders, {id:'trash',name:'Trash'}]
   const cards = filterResumes(data,folder,query)
   const selectedItem = cards.find(r => r.id === selected)
-  const createURL = data.folders.some(f => f.id === folder) ? '/start?folder=' + folder : '/start'
+  const activeFolder=data.folders.find(f=>f.id===folder)
+  const createURL = activeFolder ? '/start?folder=' + folder : '/start'
   function open(view: Panel) {
     setError('')
     setPanel(view)
@@ -80,6 +86,7 @@ export default function LibraryPage() {
       const result = await library(action)
       setData(result)
       if (action.type === 'folder') pick(result.folders.at(-1)!.id)
+      if (action.type === 'deleteFolder') pick('all')
       if (action.type === 'rename') setQuery('')
       dialog.current?.close()
       toast('success',message)
@@ -136,9 +143,19 @@ export default function LibraryPage() {
           'Sign in to move this browser’s resumes and Trash to your account.':'Saved on this device only.'}</p><GoogleOption/></div>}
         {migrationError && <div className="guest-note" role="alert"><p>{migrationError}</p>
           <button onClick={()=>location.reload()}>Retry transfer</button></div>}
-        <div className="tools"><ImportResume initiallyOpen={importOnLoad} folder={data.folders.find(f=>f.id===folder)?.id}/><a className="text-link" href={createURL}>Start from a template</a></div>
+        <div className="tools"><ImportResume initiallyOpen={importOnLoad} folder={activeFolder?.id}/><a className="text-link" href={createURL}>Start from a template</a></div>
         <div className="lib-row">
-          <h2>{folders.find(f => f.id === folder)?.name}</h2>
+          <div className="folder-title">
+            <h2>{folders.find(f => f.id === folder)?.name}</h2>
+            {activeFolder && <OptionsMenu label={'Folder options for '+activeFolder.name}>
+              <button className="destructive" disabled={busy} aria-haspopup="dialog" onClick={()=>confirm({
+                title:'Delete “'+activeFolder.name+'”?',
+                description:'Only the folder will be deleted. Your resumes will stay in All resumes. Items in Trash will stay there.',
+                action:'Delete folder',
+                onConfirm:()=>save({type:'deleteFolder',id:activeFolder.id,revision:activeFolder.revision},'Folder deleted. Your resumes are safe.')
+              })}>Delete folder</button>
+            </OptionsMenu>}
+          </div>
           <button onClick={() => open('folder')}>+ New folder</button>
         </div>
         {cards.length ? <div className="cards">

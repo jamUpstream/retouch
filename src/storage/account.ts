@@ -92,6 +92,8 @@ export async function library(action?:Action):Promise<Library>{
   }
   if(action?.type==='folder'){
     await request('folders/'+crypto.randomUUID(),'PUT',{name:action.name,expected:0})
+  } else if(action?.type==='deleteFolder'){
+    await request('folders/'+action.id,'DELETE',{revision:action.revision})
   } else if(action){
     const item=current?.resumes.find(doc=>doc.id===action.id)
     if(!item) throw Error('Refresh your library first.')

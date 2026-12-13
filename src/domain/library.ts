@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { duplicateResume, resumeSchema, type Resume } from './resume'
 
-const folderSchema = z.object({ id: z.uuid(), name: z.string().trim().min(1).max(50) })
+const folderSchema = z.object({ id: z.uuid(), name: z.string().trim().min(1).max(50), revision:z.int().positive().optional() })
 export const librarySchema = z.object({
   folders: z.array(folderSchema), resumes: z.array(resumeSchema)
 })
@@ -10,6 +10,7 @@ export type Action =
   | { type: 'create'; resume: Resume }
   | { type: 'edit'; id: string; revision: number; document: Resume }
   | { type: 'folder'; name: string }
+  | { type: 'deleteFolder'; id:string; revision?:number }
   | { type: 'rename'; id: string; title: string }
   | { type: 'move'; id: string; folder: string | null }
   | { type: 'order'; id: string; over: string }
@@ -35,6 +36,15 @@ export function updateLibrary(current: Library, action: Action): Library {
     if (['all resumes','trash', ...folders.map(f => f.name.toLowerCase())].includes(name.toLowerCase()))
       throw new Error('Choose a different folder name.')
     folders.push({ id: crypto.randomUUID(), name })
+  } else if (action.type === 'deleteFolder') {
+    const index=folders.findIndex(f=>f.id===action.id)
+    if(index<0) throw Error('Folder no longer exists. Refresh the library.')
+    folders.splice(index,1)
+    for(const resume of resumes){
+      if(resume.folder!==action.id) continue
+      resume.folder=null
+      resume.revision++
+    }
   } else if (action.type === 'create') {
     if (resumes.some(r => r.id === action.resume.id)) return current
     if (!hasFolder(action.resume.folder)) throw new Error('Folder no longer exists.')
