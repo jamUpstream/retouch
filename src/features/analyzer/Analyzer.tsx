@@ -79,7 +79,7 @@ export default function Analyzer(){
   const keywords:Finding[] = report?.missing.length?[{section:'Skills',field:'Skills',
     advice:'Review missing terms and include only skills you have. '+report.missing.join(', ')}]:[]
   const findings=[...ai,...report?.findings??[],...keywords]
-  async function fix(first=findings[0]){
+  async function fix(first=findings[0],items:Finding[]=findings){
     if(!doc||busy||review.busy) return
     setBusy(true)
     try{
@@ -87,7 +87,7 @@ export default function Analyzer(){
         await library({type:'create',resume:doc})
         setUpload(false)
       }
-      const queue=first?[first,...findings.filter(f=>f!==first)]:[]
+      const queue=first?[first,...items.filter(f=>f!==first)]:[]
       saveFixes(doc.id,queue.map(f=>({...f,original:locate(doc,f).value})))
       location.assign('/editor/'+doc.id+(first?'?from=analyzer':''))
     }catch(err){toast('error',storageMessage(err));setBusy(false)}
@@ -126,9 +126,15 @@ export default function Analyzer(){
           <small>Your file is read on this device. You can review the extracted text before scanning.</small>
           </>:<>
           <div className="chosen-resume"><strong>{doc?.title}</strong><button onClick={()=>setStep(1)}>Change</button></div>
-          {draft && draft.checksForExport.length>0 && <details>
-            <summary>Text checks · {draft.checksForExport.length} to review · Free</summary>
-            {draft.checksForExport.map(item=><p key={item.node+item.kind}><strong>{item.field}</strong> · {item.advice}</p>)}
+          {draft && draft.localReview.length>0 && <details className="local-review">
+            <summary>Writing and text checks · {draft.localReview.length} to review</summary>
+            <small>Checked on this device. No AI credits used. {upload?'Fix now saves a new resume and opens the editor.':'Fix now opens the editor for review.'}</small>
+            {draft.localReview.map((item,i)=><div key={i}>
+              <strong>{findingTitle(item)}</strong>
+              {doc && <blockquote>{locate(doc,item).value}</blockquote>}
+              <p>{item.advice}</p>
+              <button onClick={()=>fix(item,draft.localReview)}>Fix now</button>
+            </div>)}
           </details>}
           <label>Job description (optional)
             <textarea rows={5} maxLength={4000} placeholder="Paste a job listing to compare keywords" value={job} onChange={e=>{setJob(e.target.value);setReport(undefined)}}/>

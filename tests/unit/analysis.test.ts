@@ -4,6 +4,35 @@ import {createResume,newLine} from '../../src/domain/resume'
 import {review} from '../../worker/ai'
 
 const blank=()=>createResume({target:'',talk:'',level:null,template:'Classic'})
+function sample(title:string,summary:string,talk:string){
+  const doc=createResume({target:title,talk,level:null,template:'Classic'})
+  doc.sections.find(s=>s.type==='Summary')!.entries[0]!.lines[0]!.text=summary
+  return doc
+}
+test('flags a repeated result only with shared context and keeps suggestions out of AI input',()=>{
+  const doc=sample('Operations VA','Virtual assistant who reduced errors by 48 percent.','Automated operations reporting and reduced errors by 48%.')
+  const result=analyze(doc)
+  expect(result.localReview).toHaveLength(1)
+  expect(result.localReview[0]).toMatchObject({field:'Summary',advice:expect.stringContaining('48 percent')})
+  expect(result.source).not.toContain('Operations VA')
+  expect(analyze(sample('','Grew sales by 48%.','Reduced errors by 48%.')).localReview).toEqual([])
+})
+test('role hints target the unsupported section and ignore hidden evidence',()=>{
+  const doc=sample('Graphic Designer','Designed packaging for retailers.','Coordinated 20 weekly calls.')
+  const work=doc.sections.find(s=>s.type==='Experience')!.entries[0]!
+  work.bullets.push({...newLine('Bullet','Designed packaging.'),visible:false})
+  expect(analyze(doc).localReview).toMatchObject([{node:work.bullets[0]!.id,advice:expect.stringContaining('Graphic Designer')}])
+  expect(analyze(sample('Graphic Designer','Managed sales.','Designed 12 logos.')).localReview[0]?.field).toBe('Summary')
+  expect(analyze(sample('','Managed sales.','Designed 12 logos.')).localReview).toHaveLength(0)
+})
+test('checks individual bullets even when another has a metric and does not invent figures',()=>{
+  const doc=sample('','','Processed 200–300 leads.\nIntroduced Microsoft 365 in 2025.\nSaved 120 hours quarterly.')
+  const result=analyze(doc)
+  expect(result.localReview).toHaveLength(1)
+  expect(result.localReview[0]?.node).toBe(doc.sections.find(s=>s.type==='Experience')!.entries[0]!.bullets[1]!.id)
+  expect(result.localReview[0]?.proposal).toBeUndefined()
+  expect(result.localReview[0]?.advice).toContain('verified result')
+})
 test('blank resumes score zero and basic scoring never mutates the resume',()=>{
   const doc=blank()
   const copy=structuredClone(doc)

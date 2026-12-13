@@ -46,7 +46,10 @@
 .score-row progress::-webkit-progress-value { background:var(--primary); border-radius:8px }
 .finding { justify-content:space-between; border-top:1px solid var(--line); padding-top:16px }
 .finding button { flex:none }
-.finding blockquote { margin:8px 0; padding-left:12px; border-left:2px solid var(--violet); max-height:9em; overflow:auto }
+.finding blockquote,.local-review blockquote { margin:8px 0; padding-left:12px; border-left:2px solid var(--violet); max-height:9em; overflow:auto }
+.local-review small { display:block; margin-top:10px }
+.local-review > div { border-top:1px solid var(--line); margin-top:16px; padding-top:16px; overflow-wrap:anywhere }
+.local-review button { margin-top:10px; color:var(--violet); font-weight:600 }
 .keyword-list { display:flex; flex-wrap:wrap; gap:8px }
 .keyword-list span { padding:5px 12px; border-radius:20px; background:var(--soft); color:var(--violet); max-width:100% }
 .analyzer summary { color:var(--violet); cursor:pointer }

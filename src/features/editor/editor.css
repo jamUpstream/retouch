@@ -267,7 +267,16 @@
 .export-checks button { justify-self:start; background:var(--bg); color:var(--violet); font-weight:550 }
 .export-checks pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:24dvh; overflow:auto; padding:12px; margin:8px 0 0; border-radius:8px; background:var(--bg); font:14px/1.5 var(--font-ui) }
 .export-checks [role=alert] { overflow-wrap:anywhere; font-weight:550 }
+.pdf-verified { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:20px; font-size:13px; color:#116049; background:#dcf6eb }
+[data-theme=dark] .pdf-verified { color:#94ebcb; background:#153d35 }
+.pdf-verified + small { display:block; margin-top:6px }
 .export-dialog > div:last-child { flex-wrap:wrap }
+@media(max-height:900px) {
+  .export-dialog[open] { gap:16px }
+  .export-dialog .export-checks { gap:6px; padding-block:10px }
+  .export-dialog .export-checks pre { max-height:18dvh }
+  .export-dialog > div:last-child { position:sticky; bottom:0; background:var(--bg); box-shadow:0 -8px 0 var(--bg),0 12px 0 var(--bg) }
+}
 .export-dialog > div { justify-content:space-between }
 .export-dialog button { padding-inline:12px }
 .pages { margin:auto; transform-origin:top center; text-align:center }

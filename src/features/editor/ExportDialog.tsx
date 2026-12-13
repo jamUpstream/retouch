@@ -45,7 +45,7 @@ export function ExportDialog({doc,pages,close,preview,nameButton}:{
       link.click()
       setTimeout(()=>URL.revokeObjectURL(link.href),30000)
       dialog.current?.close()
-      toast('success',format+' download started.')
+      toast('success',format+' download started.'+(format==='PDF'&&!review?.warning?' PDF text verified.':''))
     } catch(err) {
       toast('error',err instanceof Error?err.message:'Download failed. Please try again.')
     } finally {setBusy(false)}
@@ -73,7 +73,14 @@ export function ExportDialog({doc,pages,close,preview,nameButton}:{
       </button>
       {busy && <small role="status">{format==='PDF'?'Preparing and checking PDF text…':'Preparing your file…'}</small>}
       {review && <section aria-live="polite">
-        {review.warning?<p role="alert">{review.warning}</p>:<strong>{format==='PDF'?'PDF text matches in reading order':'Resume text in reading order'}</strong>}
+        {review.warning?<p role="alert">{review.warning}</p>:format==='PDF'?<>
+          <strong className="pdf-verified">
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>
+            </svg>PDF text verified
+          </strong>
+          <small>PDF text matches in reading order</small>
+        </>:<strong>Resume text in reading order</strong>}
         {review.text && <pre tabIndex={0}>{review.text}</pre>}
       </section>}
     </section>

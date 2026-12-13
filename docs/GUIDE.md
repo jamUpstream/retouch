@@ -30,7 +30,9 @@ Turn on **ATS Safe** in Export to left-align body text and use plain hyphens in 
 
 Choose **Check PDF text** to read the text extracted from the actual PDF. Retouch also checks each PDF before download. It compares the visible resume with extracted text in order, ignoring differences in whitespace length and line wrapping. If the check fails, review the warning before choosing **Download anyway**. This checks text fidelity, not spelling or how a particular hiring system will interpret the file. DOCX and TXT previews show the underlying resume text.
 
-The analyzer checks date separators and mixed alphabets on the device before the AI scan. These suggestions do not use AI credits or change the score. **Scan resume** still uses a scan when AI is available.
+The **PDF text verified** badge confirms that the extracted text matches the resume in reading order. It does not guarantee acceptance by a hiring system.
+
+In step two of the analyzer, expand **Writing and text checks** when suggestions are available. Retouch checks for repeated figures in similar contexts, title terms missing from your summary or experience, bullets without a quantity, date separators and mixed alphabets. These are prompts for review. Keep intentional wording and only use numbers you can verify. **Fix now** here opens the editor without spending AI credits. **Scan resume** still uses a scan when AI is available.
 
 All seven templates use a single reading column. Contact details are body text, and the Word export uses paragraphs and lists without layout tables or text boxes. Use familiar headings such as Experience, Education and Skills and follow the employer’s requested file format. Parsing varies by hiring system.
 
