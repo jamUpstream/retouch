@@ -2,7 +2,7 @@
 
 A responsive resume builder built with React, TypeScript and Vite.
 
-[Open Retouch](https://retouch-41m.pages.dev) · [Source on GitHub](https://github.com/jamUpstream/retouch)
+[Open Retouch](https://retouchcv.pages.dev) · [Source on GitHub](https://github.com/jamUpstream/retouch)
 
 ## Publish an update
 

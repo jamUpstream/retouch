@@ -27,5 +27,5 @@ if (matches?.length !== 1) throw Error('Sign in to the Web Apps account with Wra
 process.env.CLOUDFLARE_ACCOUNT_ID = matches[0].id
 checkTree()
 if (git('rev-parse','HEAD') !== commit) throw Error('The local commit changed during release.')
-wrangler(['pages','deploy','dist','--project-name','retouch','--branch','main','--commit-hash',commit])
-console.log('Production: https://retouch-41m.pages.dev')
+wrangler(['pages','deploy','dist','--project-name','retouchcv','--branch','main','--commit-hash',commit])
+console.log('Production: https://retouchcv.pages.dev')

@@ -42,7 +42,9 @@ Sessions last seven days. The Worker verifies Google ID tokens against Google’
 
 ## Preview and production
 
-The live site is [retouch-41m.pages.dev](https://retouch-41m.pages.dev) on the **Web Apps** account, Pages project **retouch**, production branch **main**. The production Google callback is `https://retouch-41m.pages.dev/api/auth/callback`. Do not add an individual deployment's temporary URL as the production callback.
+The live site is [retouchcv.pages.dev](https://retouchcv.pages.dev) on the **Web Apps** account, Pages project **retouchcv**, production branch **main**. The production Google callback is `https://retouchcv.pages.dev/api/auth/callback`. Do not add an individual deployment's temporary URL as the production callback.
+
+The earlier site at https://retouch-41m.pages.dev shares the production database and stays available for existing guest libraries. New releases target retouchcv only. Sign in at the earlier address first to transfer guest resumes, then use the same Google account on the new site. Keep both Google callbacks registered while the earlier site remains in use.
 
 The local binding in `wrangler.toml` is separate from the configured `retouch-preview` and `retouch-production` D1 databases. On a machine with multiple Cloudflare accounts, select Web Apps for this PowerShell session before applying future database migrations or deploying.
 
@@ -60,7 +62,7 @@ npx wrangler d1 migrations apply DB --env production --remote
 
 Use the Pages dashboard to set the three encrypted values separately in each environment. Keep preview sign-in disabled unless you have a stable preview hostname with its own client and exact callback. Do not expose credentials to untrusted branches. The Worker disables Google sign-in on any origin other than the configured one. Only `/api/*` invokes the Worker. See [Pages configuration](https://developers.cloudflare.com/pages/functions/wrangler-configuration/) and [D1 bindings](https://developers.cloudflare.com/pages/functions/bindings/).
 
-From the project root, run `npm run release` after committing on main. A Pages secret change requires a new deployment. Check `https://retouch-41m.pages.dev/api/session` for `"google":true` before testing sign-in.
+From the project root, run `npm run release` after committing on main. A Pages secret change requires a new deployment. Check `https://retouchcv.pages.dev/api/session` for `"google":true` before testing sign-in.
 
 ## Free plan limits
 
