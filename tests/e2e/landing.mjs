@@ -12,7 +12,16 @@ try {
   const errors = []
   page.on('pageerror', error => errors.push(error))
   await page.goto(url)
-  const notice=page.getByRole('dialog',{name:'Cookies and your privacy'})
+  const notice=page.getByRole('region',{name:'Cookies and your privacy'})
+  await notice.waitFor()
+  await page.locator('.hero').waitFor()
+  for(const width of [320,390,1440]){
+    await page.setViewportSize({width,height:740})
+    await page.evaluate(()=>document.fonts.ready)
+    const box=await notice.boundingBox()
+    assert.ok(box.y>570 && box.y+box.height<=740)
+    await page.locator('.hero .primary').click({trial:true})
+  }
   for(const name of ['Privacy','Cookie']){
     const popup=page.waitForEvent('popup')
     await notice.getByText(name+' Policy').click()

@@ -1,30 +1,41 @@
 .privacy-notice {
-  width:min(448px,100% - 32px); max-height:calc(100dvh - 40px); padding:clamp(22px,5vw,32px);
-  border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:22px;
-  box-shadow:var(--paper-shadow); font-size:clamp(14px,calc(16px + var(--ui-step)),18px);
+  position:fixed; z-index:8; inset:auto 0 calc(16px + env(safe-area-inset-bottom)); margin-inline:auto;
+  display:flex; align-items:center; gap:20px; width:fit-content; max-width:calc(100% - 32px);
+  padding:12px 14px 12px 22px; color:var(--ink); background:var(--bg);
+  border:1px solid var(--line); border-radius:18px; box-shadow:0 6px 32px #2413411c;
+  font-size:max(14px,calc(16px + var(--ui-step)));
 }
-.privacy-notice::backdrop { background:rgb(16 12 35 / 46%) }
-html:has(.privacy-notice[open]) { overflow:hidden }
-.privacy-notice .brand { font-size:23px }
-.privacy-notice h2 { font:400 clamp(28px,5vw,34px)/1.1 var(--font-heading); margin:24px 0 12px; letter-spacing:-.03em }
-.privacy-notice p,.policy-page p { color:var(--muted); line-height:1.6; margin:0 0 12px }
+.privacy-notice p { margin:0; line-height:1.5; max-width:46ch }
+.privacy-notice .primary { min-height:44px; padding:0 22px; font-size:inherit; flex:none }
+.privacy-notice .policy-links { gap:0 14px; flex:none }
+html:has(.privacy-notice) { scroll-padding-bottom:var(--notice-space) }
+#root:has(.privacy-notice) { padding-bottom:var(--notice-space) }
+.privacy-notice ~ .editor, .privacy-notice ~ .library aside { height:calc(100dvh - var(--notice-space,0px)) }
+.privacy-notice ~ .library .mobile-bar,.privacy-notice ~ .setup .steps { bottom:var(--notice-space,0px) }
+.privacy-notice ~ .back-top:not([hidden]) { bottom:calc(12px + var(--notice-space,0px)) }
+@media (max-width:760px) {
+  .privacy-notice {
+    display:grid; grid-template-columns:1fr auto; gap:6px 8px; width:min(480px,100% - 20px);
+    max-width:calc(100% - 20px); bottom:calc(10px + env(safe-area-inset-bottom)); padding:14px 14px 8px;
+  }
+  .privacy-notice p { grid-column:1/-1; max-width:none }
+  .privacy-notice .primary { padding-inline:16px }
+  .privacy-notice .policy-links { gap:0 12px }
+  .privacy-notice .policy-links a { font-size:13px }
+}
+@media (max-width:360px) {
+  .privacy-notice { padding:12px 10px 8px; font-size:clamp(14px,calc(14px + var(--ui-step)),16px) }
+  .privacy-notice .primary { padding-inline:12px }
+  .privacy-notice .policy-links { gap:0 8px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .privacy-notice { animation:privacy-enter .2s var(--ease) }
+}
+@keyframes privacy-enter { from { opacity:0; transform:translateY(8px) } }
+.policy-page p { color:var(--muted); line-height:1.6; margin:0 0 12px }
 .policy-links { display:flex; align-items:center; flex-wrap:wrap; gap:0 20px }
 .policy-links a,.policy-page a:not(.brand) { color:var(--violet); text-decoration:underline; text-underline-offset:3px }
 .policy-links a { display:inline-flex; align-items:center; min-height:44px; font-size:max(14px,calc(16px + var(--ui-step))) }
-.privacy-notice .primary { margin-top:16px; min-height:46px; width:100%; font-size:inherit }
-@media (max-height:660px), (max-width:360px) {
-  .privacy-notice { padding:18px }
-  .privacy-notice .brand { display:none }
-  .privacy-notice h2 { margin-top:0 }
-  .privacy-notice p { line-height:1.45 }
-  .privacy-notice .policy-links { gap:0 12px }
-  .privacy-notice .policy-links a { font-size:14px }
-  .privacy-notice .primary { margin-top:8px }
-}
-@media (prefers-reduced-motion:no-preference) {
-  .privacy-notice[open] { animation:privacy-enter .2s var(--ease) }
-}
-@keyframes privacy-enter { from { opacity:0; transform:translateY(8px) } }
 .policy-page { width:min(720px,100% - 40px); margin:auto; padding:28px 0 64px; font-size:max(16px,calc(17px + var(--ui-step))); overflow-wrap:anywhere }
 .policy-page nav { display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:14px; padding-bottom:20px; border-bottom:1px solid var(--line) }
 .policy-page h1 { margin:48px 0 12px; font:400 clamp(42px,7vw,60px)/1 var(--font-heading); letter-spacing:-.04em }
