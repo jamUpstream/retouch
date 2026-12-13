@@ -1,4 +1,4 @@
-import { beforeAll,afterAll,expect,test } from 'vitest'
+import { beforeAll,afterAll,expect,test,vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { Miniflare,convertV4MiniflareOptions } from 'miniflare'
 import { api } from '../../worker/api'
@@ -25,6 +25,37 @@ function call(user:string,path:string,method='GET',data?:unknown,account=user,fr
     headers:{Origin:from,Cookie:'__Host-session='+user,'Content-Type':'application/json','X-Retouch-Account':account}}),env)
 }
 const sample=()=>createResume({target:'Designer',template:'Photo',talk:'Private text',level:null})
+test('AI requires configuration, limits requests atomically and falls back once on throttling',async()=>{
+  const data={task:'bullet',source:'I wrote reports'}
+  const guest=()=>call('unknown','ai','POST',data,'')
+  expect((await guest()).status).toBe(503)
+  const reply=()=>Response.json({choices:[{message:{content:'{"text":"Wrote reports"}'}}]})
+  const send=vi.fn(reply).mockImplementationOnce(()=>new Response(null,{status:429}))
+  vi.stubGlobal('fetch',send)
+  env.OPENROUTER_API_KEY='test'
+  env.GROQ_API_KEY='fallback'
+  try{
+    expect((await call(alice,'ai','POST',{...data,model:'paid'})).status).toBe(400)
+    expect((await call(alice,'ai','POST',data,bob)).status).toBe(403)
+    expect(await (await call(alice,'ai','POST',data)).json()).toMatchObject({remaining:9,text:'Wrote reports'})
+    expect(send).toHaveBeenCalledTimes(2)
+    expect(JSON.stringify(send.mock.calls)).toContain('openrouter/free')
+    expect(JSON.stringify(send.mock.calls)).toContain('api.groq.com')
+    send.mockImplementationOnce(()=>Response.json({choices:[{message:{content:'{"text":"Wrote 900 reports"}'}}]}))
+    expect((await guest()).status).toBe(422)
+    const batch=await Promise.all([guest(),guest(),guest()])
+    expect(batch.map(r=>r.status).sort()).toEqual([200,200,429])
+    expect(send).toHaveBeenCalledTimes(5)
+    const day=Math.floor(Date.now()/86400000)
+    await env.DB.prepare("INSERT INTO ai_usage VALUES ('other',?,46,?)").bind(day,day+1).run()
+    expect((await call(bob,'ai','POST',data)).status).toBe(429)
+    expect(send).toHaveBeenCalledTimes(5)
+  }finally{
+    vi.unstubAllGlobals()
+    delete env.OPENROUTER_API_KEY
+    delete env.GROQ_API_KEY
+  }
+})
 test('denies anonymous, wrong tab account, cross-origin writes, foreign reads, updates and folder references',async()=>{
   const doc=sample(),url='resumes/'+doc.id
   expect((await call('unknown','library')).status).toBe(401)

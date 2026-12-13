@@ -1,5 +1,6 @@
 import { useEffect,useRef,useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Suggest } from '../ai/Suggest'
 import { toast } from '../../components/Toast'
 import { TrashIcon } from '../../components/TrashIcon'
 import { useConfirm } from '../../components/ConfirmAction'
@@ -165,6 +166,7 @@ function Review({file,close,onReview,reviewed,template,folder,beforeSave}:Props 
       {manual!==undefined?<div className="manual-import">
         <p>Put headings like Summary, Experience, Education and Skills on separate lines. Start bullets with a dash.</p>
         <label>Resume text<textarea value={manual} onChange={e=>setManual(e.target.value)}/></label>
+        <Suggest task="import" source={manual} accept={setManual}/>
         <small>Rebuilding replaces the fields you edited in this review. Your original file stays intact.</small>
       </div>:busy?<p role="status">Reading {source.name} on this device…</p>:draft?
         <ReviewFields {...{draft,original,setDraft,setManual}} record={item=>setDeletions(prev=>[...prev,item])}/>:<>

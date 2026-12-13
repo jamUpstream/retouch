@@ -1,4 +1,5 @@
 import { ImportResume } from '../import/ImportResume'
+import { Suggest } from '../ai/Suggest'
 import { TemplatePreview } from '../../components/TemplatePreview'
 import { useEffect, useRef, useState } from 'react'
 import { SettingsLink } from '../../components/SettingsLink'
@@ -140,7 +141,8 @@ function Setup({returning}:{returning:boolean}) {
           {start === 'Talk it out' && <>
             <textarea maxLength={20000} aria-label="Tell us about your last job" placeholder="Tell it like you would tell a friend"
               value={talk} onChange={e => setTalk(e.target.value)}/>
-            <small>Your words go into Experience as written.</small>
+            <small>Each line becomes a separate Experience bullet.</small>
+            <Suggest task="talk" source={talk} accept={setTalk}/>
           </>}
           {start === 'Import my old resume' && <>
             <ImportResume reviewed={reviewed} template={template} onReview={setReviewed}/>

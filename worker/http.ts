@@ -1,6 +1,7 @@
 import type { D1Database } from '@cloudflare/workers-types'
 
-export type Env={DB:D1Database;GOOGLE_CLIENT_ID?:string;GOOGLE_CLIENT_SECRET?:string;APP_ORIGIN?:string}
+export type Env={DB:D1Database;GOOGLE_CLIENT_ID?:string;GOOGLE_CLIENT_SECRET?:string;APP_ORIGIN?:string;
+  OPENROUTER_API_KEY?:string;GROQ_API_KEY?:string}
 export class Problem extends Error {
   constructor(public status:number,message:string){super(message)}
 }

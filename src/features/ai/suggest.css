@@ -1,0 +1,20 @@
+button.suggest-trigger { gap:7px; color:var(--violet); font-size:13px; font-weight:550; border:none; padding:0 8px; justify-self:start; min-height:40px }
+.ai-review { color:var(--ink); background:var(--bg); border:1px solid var(--line); width:min(536px,100% - 24px); max-height:90dvh; padding:0; border-radius:20px; box-shadow:var(--paper-shadow); font: max(14px,calc(16px + var(--ui-step)))/1.5 var(--font-ui); --pad:clamp(16px,4vw,28px) }
+.ai-review[open] { display:flex; flex-direction:column }
+.ai-review::backdrop { background:#100c2366 }
+.ai-review header { padding:var(--pad) var(--pad) 14px }
+.ai-review header small { color:var(--violet); font-weight:650 }
+.ai-review h2 { margin:6px 0 0; font:32px/1.12 var(--font-heading) }
+.ai-content { overflow:auto; padding:4px var(--pad) 20px; display:grid; grid-template-columns:minmax(0,1fr); gap:18px; color:var(--muted); overflow-wrap:anywhere }
+.ai-review strong,.ai-review label { color:var(--ink); font-weight:600 }
+.ai-source { margin-top:6px; background:var(--soft); padding:12px 14px; border-radius:12px; max-height:24dvh; overflow:auto; white-space:pre-wrap }
+.ai-review textarea { display:block; width:100%; margin-top:6px; padding:12px; border:1px solid var(--line); border-radius:12px; font:400 16px/1.5 var(--font-ui); resize:vertical }
+.ai-review footer { display:flex; justify-content:flex-end; gap:10px; padding:14px var(--pad); border-top:1px solid var(--line) }
+.ai-review .primary { min-height:44px; padding-inline:20px }
+.ai-review button:disabled { opacity:.6; cursor:default }
+.ai-review [role=alert] { color:var(--ink); border-left:3px solid var(--violet); padding-left:12px }
+@media (hover:hover) { button.suggest-trigger:hover { background:var(--soft) } }
+@media (prefers-reduced-motion:no-preference) {
+  .ai-review[open] { animation:review-in 170ms var(--ease) }
+  @keyframes review-in { from { opacity:0; transform:translateY(6px) scale(.985) } }
+}

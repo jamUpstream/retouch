@@ -58,7 +58,17 @@ Switching templates preserves explicit line formatting, joined contacts, section
 
 The Latin fonts in `public/fonts` are static Fontsource faces converted from WOFF to TrueType with fontTools. License files accompany each family. Arimo is the Arial substitute. For characters outside the chosen font, PDF reports the unsupported character and DOCX and TXT remain available.
 
-Guest resumes are local to this browser profile and origin. Clearing site data removes them. Talk it out preserves the original text. AI is planned for G.
+Guest resumes are local to this browser profile and origin. Clearing site data removes them. Talk it out creates one Experience bullet per nonempty line.
+
+## Optional AI suggestions
+
+Use **Turn notes into bullets** in setup, **Improve summary** or **Retouch this line** in the editor, or **Edit extracted text → Suggest section headings** during import. To tailor a summary or bullet, paste a job description in the review dialog. Missing keywords refer to that passage only. Review the wording and facts yourself. The word checks are conservative and cannot verify meaning. Accepting an editor suggestion makes one undoable edit. For imports, accept and then rebuild sections to review the result before saving.
+
+Only **Generate** sends the displayed source (up to 8,000 characters) and optional job text (up to 4,000 characters) to the Worker and third-party inference services. Remove identifying details first. The Worker stores daily counts under hashed account IDs or guest IP addresses in D1. It does not log prompts. Provider processing policies apply.
+
+For local use, put `OPENROUTER_API_KEY` and/or `GROQ_API_KEY` in the ignored `.dev.vars` file, one KEY=value per line. Use the combined Pages server below. For production, select the Web Apps account as in [Account setup](docs/ACCOUNTS.md), run `npx wrangler pages secret put OPENROUTER_API_KEY --project-name retouchcv` and enter the key at the prompt. Repeat for the optional Groq key and redeploy. Never use a VITE_ prefix. Without keys, manual editing remains available.
+
+Retouch reserves one request per attempt, including failed generations, with daily caps of 3 per guest IP, 10 per account and 50 sitewide. Counts reset at midnight UTC. OpenRouter uses only [openrouter/free](https://openrouter.ai/docs/guides/routing/routers/free-router). [Free variants](https://openrouter.ai/collections/free-models) typically allow 20 requests per minute and 50 per day without credits. On throttling, timeout or transient failure the Worker can retry once with Groq's openai/gpt-oss-20b. Use only a free Groq organization with billing disabled. The Worker cannot detect a plan upgrade. Remove the key before enabling billing. [Groq limits](https://console.groq.com/docs/rate-limits) for the free model at setup are 30 requests per minute, 1,000 per day and 8,000 tokens per minute. Provider availability and quotas can change.
 
 ## Optional Google accounts
 

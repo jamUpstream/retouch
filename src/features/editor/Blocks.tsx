@@ -4,6 +4,7 @@ import { getEntry, getSection, moveNode, updateText, type Change } from '../../d
 import { SortableList } from './SortableList'
 import { OptionsMenu } from '../../components/OptionsMenu'
 import { useConfirm } from '../../components/ConfirmAction'
+import { Suggest } from '../ai/Suggest'
 
 type Props = {doc:Resume;change:Change;active:string;select:(id:string)=>void}
 const contacts: Record<string,React.InputHTMLAttributes<HTMLInputElement>> = {
@@ -69,10 +70,12 @@ function EntryFields({section,entry,index,handle,change}: {
         const value = e.target.value
         change(d=>updateText(d,line.id,value),line.id)
       }}
-      return <label key={line.id}>{line.name}
+      return <div key={line.id}><label>{line.name}
         {['Summary','Skills','Description'].includes(line.name) || line.text.includes('\n')
           ? <textarea {...props}/> : <input {...contacts[line.name]} {...props}/>}
       </label>
+      {line.name==='Summary' && <Suggest task="summary" source={line.text} accept={value=>change(d=>updateText(d,line.id,value))}/>}
+      </div>
     })}
     <SortableList items={entry.bullets} label={(_,i)=>'bullet '+(i+1)}
       move={(a,b)=>change(d=>moveNode(current(d).bullets,a,b))}>
@@ -92,6 +95,7 @@ function EntryFields({section,entry,index,handle,change}: {
           const value=e.target.value
           change(d=>updateText(d,line.id,value),line.id)
         }}/>
+        <Suggest task="bullet" source={line.text} accept={value=>change(d=>updateText(d,line.id,value))}/>
       </div>}
     </SortableList>
     {section.type !== 'Personal info' && <button onClick={()=>{

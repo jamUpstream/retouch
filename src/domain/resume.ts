@@ -84,7 +84,7 @@ export function newEntry(type: Section['type'], target = '', talk = ''): Entry {
   return {
     ...newNode(),
     lines: fields[type].map(name => newLine(name, name === 'Job title' ? target : '')),
-    bullets: type === 'Experience' && talk.trim() ? [newLine('Bullet', talk.trim())] : []
+    bullets: type === 'Experience' ? talk.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>newLine('Bullet',s)) : []
   }
 }
 
