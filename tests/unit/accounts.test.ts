@@ -44,12 +44,13 @@ test('AI requires configuration, limits requests atomically and falls back once 
     expect(send).toHaveBeenCalledTimes(2)
     expect(JSON.stringify(send.mock.calls)).toContain('openrouter/free')
     expect(JSON.stringify(send.mock.calls)).toContain('api.groq.com')
-    send.mockImplementationOnce(()=>Response.json({choices:[{message:{content:'{"text":"Wrote 900 reports"}'}}]}))
+    const unsafe=()=>Response.json({choices:[{message:{content:'{"text":"Wrote 900 reports"}'}}]})
+    send.mockImplementationOnce(unsafe).mockImplementationOnce(unsafe)
     expect((await guest()).status).toBe(422)
     const batch=await Promise.all([guest(),guest(),guest()])
     expect(batch.map(r=>r.status).sort()).toEqual([200,200,429])
     expect(await (await call('unknown','ai/usage','GET',undefined,'')).json()).toMatchObject({personalRemaining:0,siteRemaining:46})
-    expect(send).toHaveBeenCalledTimes(5)
+    expect(send).toHaveBeenCalledTimes(6)
     send.mockImplementation(()=>Response.json({choices:[{message:{content:'{"issues":[]}'}}]}))
     const scan=(id:string)=>call(id,'ai','POST',{task:'scan',source:'Created reports'},id==='unknown'?'':id)
     expect(await (await scan('unknown')).json()).toMatchObject({remaining:0,limit:1})
@@ -62,11 +63,39 @@ test('AI requires configuration, limits requests atomically and falls back once 
     expect((await scan(bob)).status).toBe(429)
     expect((await call(bob,'ai','POST',data)).status).toBe(429)
     expect(await (await call(bob,'ai/usage')).json()).toMatchObject({personalRemaining:10,siteRemaining:0,remaining:0})
-    expect(send).toHaveBeenCalledTimes(11)
+    expect(send).toHaveBeenCalledTimes(12)
   }finally{
     vi.unstubAllGlobals()
     delete env.OPENROUTER_API_KEY
     delete env.GROQ_API_KEY
+  }
+})
+test('scan retries rejected and invalid replies, keeps valid items and restores personal quota if both fail',async()=>{
+  await env.DB.prepare('DELETE FROM ai_usage').run()
+  env.GROQ_API_KEY='primary'
+  env.OPENROUTER_API_KEY='fallback'
+  const good={line:1,advice:'Clarify who used the report.'}
+  const invalid={line:4,advice:'Unknown line'}
+  const result=(issues:unknown[])=>Response.json({choices:[{message:{content:JSON.stringify({issues})}}]})
+  const send=vi.fn(()=>result([invalid,good]))
+  vi.stubGlobal('fetch',send)
+  const scan=()=>call('unknown','ai','POST',{task:'scan',source:'Prepared reports'},'')
+  try{
+    send.mockImplementationOnce(()=>new Response(null,{status:401})).mockImplementationOnce(()=>result([invalid]))
+    const failure=await scan()
+    expect(failure.status).toBe(503)
+    expect(await failure.json()).toMatchObject({remaining:1,personalRemaining:1,siteRemaining:49})
+    expect(JSON.stringify(send.mock.calls[0])).toContain('api.groq.com')
+    expect(JSON.stringify(send.mock.calls[1])).toContain('openrouter.ai')
+    send.mockImplementationOnce(()=>result([invalid]))
+    expect(await (await scan()).json()).toMatchObject({remaining:0,siteRemaining:48,issues:[good]})
+    expect(send).toHaveBeenCalledTimes(4)
+    expect((await scan()).status).toBe(429)
+  }finally{
+    vi.unstubAllGlobals()
+    delete env.GROQ_API_KEY
+    delete env.OPENROUTER_API_KEY
+    await env.DB.prepare('DELETE FROM ai_usage').run()
   }
 })
 test('denies anonymous, wrong tab account, cross-origin writes, foreign reads, updates and folder references',async()=>{

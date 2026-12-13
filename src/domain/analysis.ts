@@ -18,6 +18,7 @@ export function analyze(doc:Resume,job=''){
   const field=(name:string)=>rows.find(r=>r.name===name)
   const bullets=rows.filter(r=>r.name==='Bullet'&&(r.section==='Experience'||r.section==='Projects'))
   const writing=writingChecks(rows,bullets)
+  const checksForExport=atsFindings(doc)
   const weak=bullets.find(b=>/^(?:i |responsible for|helped with|worked on|duties included)/i.test(b.text)||words(b.text).length<4)
   const long=bullets.find(b=>words(b.text).length>35)
   const repeated=bullets.find((b,i)=>bullets.slice(0,i).some(other=>other.text.toLowerCase()===b.text.toLowerCase()))
@@ -43,7 +44,7 @@ export function analyze(doc:Resume,job=''){
     'Experience & impact':[
       check(role,'Experience','Role and company','Add a job or project with its title and organization.'),
       check(bullets.length,role?.section??'Experience','Bullet','Describe your contribution in a bullet under a job or project.'),
-      writing.hasMeasure
+      ...(bullets.length?writing.measures:[false])
     ],
     'Writing clarity':[
       ...(bullets.length?[
@@ -51,19 +52,20 @@ export function analyze(doc:Resume,job=''){
         check(!long,long?.section??'Experience','Bullet','Split this long bullet into shorter points.',long?.node),
         check(!repeated,repeated?.section??'Experience','Bullet','Replace the repeated bullet with a distinct contribution.',repeated?.node)
       ]:[false,false,false]),
-      !!summary&&check(words(summary.text).length<=80,'Summary','Summary','Shorten your summary to the highlights most relevant to this role.',summary.node)
+      !!summary&&check(words(summary.text).length<=80,'Summary','Summary','Shorten your summary to the highlights most relevant to this role.',summary.node),
+      !!summary&&writing.roleAndSummary,
+      !!rows.length&&!checksForExport.length
     ]
   }
   const groups=Object.entries(checks).map(([label,values])=>({label,passed:values.filter(Boolean).length,total:values.length}))
   const tests=Object.values(checks).flat()
-  const score=rows.length?Math.round(100*tests.filter(Boolean).length/tests.length):0
+  const score=rows.length?Math.floor(100*tests.filter(Boolean).length/tests.length):0
   const evidence=rows.filter(r=>r.section!=='Personal info')
   const present=new Set(words(evidence.map(r=>r.text).join(' ')))
   const keywords=[...new Set(words(job).filter(w=>(w.length>=3||['ai','ux','ui','hr','qa','it'].includes(w))&&!stop.has(w)&&!(/^\d+$/.test(w))))].slice(0,40)
   const missing=keywords.filter(w=>!present.has(w))
   const scanRows=evidence.map(r=>({...r,text:(r.section+' · '+r.name+' — '+r.text)
     .replace(/\S+@\S+|https?:\/\/\S+|(?:\+?\d[\s().-]*){7,}/gi,'[removed]')}))
-  const checksForExport=atsFindings(doc)
   const localReview=[...writing.findings,...checksForExport]
   findings.push(...localReview)
   return {score,groups,findings,localReview,keywords,missing,scanRows,source:scanRows.map(r=>r.text).join('\n'),hasText:!!rows.length}

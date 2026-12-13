@@ -56,9 +56,10 @@ export function writingChecks(rows:Row[],bullets:Row[]){
         advice:'Your '+gap+' may need a clearer connection to “'+title.text.slice(0,80)+'”. Highlight a relevant task or transferable skill if accurate.'})
     }
   }
+  const roleAndSummary=findings.length===0
   for(const {row} of missing){
     findings.push({section:row.section,field:row.name,node:row.node,
       advice:'What changed because of this work? Add a verified result, such as weekly volume or time saved, or describe who benefited.'})
   }
-  return {findings,hasMeasure:missing.length<bullets.length}
+  return {findings,roleAndSummary,measures:measured.map(item=>item.metrics.length>0)}
 }

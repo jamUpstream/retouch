@@ -79,14 +79,17 @@ export function useScan(){
       if(reason){setError(reason);return}
       const res=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','X-Retouch-Account':session.user?.id??''},
         body:JSON.stringify({task:'scan',source:report.source,job}),
-        signal:AbortSignal.any([controller.signal,AbortSignal.timeout(35000)])})
+        signal:AbortSignal.any([controller.signal,AbortSignal.timeout(45000)])})
       const result=await res.json()
       if(result.reset) setUsage(result)
       if(!res.ok) return setError(result.error||'Couldn’t complete the AI review.')
       if(!Array.isArray(result.issues)) throw Error()
       setIssues(result.issues)
-    }catch{
-      setError(controller.signal.aborted?'AI review canceled.':'Couldn’t complete the AI review.')
+    }catch(error){
+      setError(controller.signal.aborted?'AI review canceled.':
+        error instanceof Error && error.name==='TimeoutError'?'The AI review timed out.':
+        error instanceof SyntaxError?'The review service sent an unreadable response.':
+        'Couldn’t complete the AI review. Check your connection or try again later.')
       void readUsage(true).then(setUsage).catch(()=>{})
     }finally{
       // Count time spent waiting for AI toward the minimum, including failed requests.

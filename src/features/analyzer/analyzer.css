@@ -23,7 +23,7 @@
 .analysis-results section,.report-list,.analysis-input fieldset,.uploaded { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; min-width:0; margin:0 }
 .analysis-results section { border:1px solid var(--line); padding:clamp(20px,2.5vw,32px); border-radius:20px }
 @media(min-width:801px) and (min-height:680px) {
-  .score-card { position:sticky; top:22px }
+  .score-card { position:sticky; top:22px; max-height:calc(100svh - 44px); overflow:auto }
 }
 .analysis-input fieldset { border:none; padding:0 }
 .analysis-input label { font-weight:550; display:grid; gap:8px }
@@ -43,6 +43,14 @@
 .score-row progress::-webkit-progress-bar { background:var(--soft) }
 .score-row progress::-webkit-progress-value { background:var(--primary); border-radius:8px }
 .finding { justify-content:space-between; border-top:1px solid var(--line); padding-top:16px }
+.review-index { display:grid; gap:6px; border-top:1px solid var(--line); padding-top:16px }
+.review-index a { display:flex; align-items:center; justify-content:space-between; min-height:44px; border-radius:10px; padding:6px 12px; color:var(--violet); background:var(--soft); font-size:14px; font-weight:550 }
+.review-index span { min-width:24px; text-align:center; border-radius:16px; background:var(--bg); padding:2px 6px; font-variant-numeric:tabular-nums }
+.review-index a:hover { box-shadow:inset 0 0 0 1px var(--violet) }
+.report-intro { padding:18px 22px; background:var(--soft); border-radius:16px; overflow-wrap:anywhere }
+.report-intro p { margin-top:4px; color:var(--muted) }
+.finding,.keyword-review { scroll-margin-top:28px }
+.finding:target,.keyword-review:target { outline:2px solid var(--violet); outline-offset:6px; border-radius:8px }
 .finding button { flex:none }
 .finding blockquote,.local-review blockquote { margin:8px 0; padding-left:12px; border-left:2px solid var(--violet); max-height:9em; overflow:auto }
 .local-review small { display:block; margin-top:10px }

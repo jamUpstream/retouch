@@ -51,7 +51,7 @@ All seven templates keep a single reading column for applicant tracking systems 
 | Resume scans | 1 | 5 |
 | Writing suggestions | 3 | 10 |
 
-Both features share 50 requests per day across Retouch. Attempts count even if they fail. Limits reset at midnight UTC. If AI is unavailable, you can still check, edit and export your resume.
+Both features share 50 requests per day across Retouch. If both AI services fail, Retouch restores your personal scan. The shared pool still counts the attempt. Limits reset at midnight UTC. If AI is unavailable, you can still check, edit and export your resume.
 
 **[Try Retouch](https://retouchcv.pages.dev)** · [Read the user guide](docs/GUIDE.md) · [Report an issue](https://github.com/jamUpstream/retouch/issues)
 

@@ -13,7 +13,7 @@ import '../../styles/workspace.css'
 import './analyzer.css'
 
 const requested=new URLSearchParams(location.search).get('id')
-function scoreKey(id:string){return 'retouch.score.'+(session.user?.id??'guest')+'.'+id}
+function scoreKey(id:string){return 'retouch.score.v2.'+(session.user?.id??'guest')+'.'+id}
 
 export default function Analyzer(){
   const [saved,setSaved]=useState<Resume[]>([])
@@ -79,6 +79,12 @@ export default function Analyzer(){
   const keywords:Finding[] = report?.missing.length?[{section:'Skills',field:'Skills',
     advice:'Review missing terms and include only skills you have. '+report.missing.join(', ')}]:[]
   const findings=[...ai,...report?.findings??[],...keywords]
+  const sections=new Map<Finding['section'],Finding[]>()
+  for(const item of findings){
+    const group=sections.get(item.section)??[]
+    group.push(item)
+    sections.set(item.section,group)
+  }
   async function fix(first=findings[0],items:Finding[]=findings){
     if(!doc||busy||review.busy) return
     setBusy(true)
@@ -141,7 +147,7 @@ export default function Analyzer(){
             <textarea rows={5} maxLength={4000} placeholder="Paste a job listing to compare keywords" value={job} onChange={e=>{setJob(e.target.value);setReport(undefined)}}/>
           </label>
           {draft && !reason && <>
-            <small>Scanning calculates your score on this device and sends resume text and any job description to a third-party AI service. Each attempt uses one AI scan.</small>
+            <small>Scanning calculates your score on this device and sends resume text and any job description to a third-party AI service. If both services fail, we restore your personal scan.</small>
             <details><summary>Review text before sending</summary><pre>{draft.source}{job.trim()?'\n\nJob description\n'+job:''}</pre></details>
           </>}
           {!report && reason && <small>{reason} This scan will run on your device only.</small>}
@@ -158,20 +164,30 @@ export default function Analyzer(){
               <div className="score-ring" style={{background:'conic-gradient(var(--primary) '+report.score+'%,var(--line) 0)'}}>
                 <div><strong>{report.score}</strong><span>/ 100</span></div>
               </div>
-              <div><h2>{doc.title}</h2><p>Estimated ATS readiness</p>
+              <div><h2>{report.score===100?'Checks passed':report.score>=85?'Strong':report.score>=65?'Fair':'Needs work'}</h2><p>Resume readiness</p>
                 {previous!==undefined && <small>Previous score {previous}/100 · {report.score>previous?'+':''}{report.score-previous} points</small>}
               </div>
             </div>
             {report.groups.map(g=><div className="score-row" key={g.label}><span>{g.label}</span><progress max={g.total} value={g.passed} aria-label={g.label}/><span>{g.passed}/{g.total}</span></div>)}
-            <small>Based on the checks above. Actual ATS results vary. Uploads are scored on extracted content, so original file formatting isn’t assessed.</small>
+            <small>Percentage of local checks passed. Each bullet counts toward measurable impact. AI advice and job keywords are separate. Hiring systems vary.</small>
             <button className="primary" disabled={locked} onClick={()=>fix()}>{findings.length?'Fix now':'Open editor'}</button>
             <small>{upload?'Saves a new resume and opens it in the editor.':'Opens this resume in the editor.'} You choose the changes.</small>
+            {sections.size>0 && <nav className="review-index" aria-label="Suggestions by section">
+              <strong>Review by section</strong>
+              {[...sections].map(([section,items])=><a key={section} href={'#finding-'+findings.indexOf(items[0]!)}>
+                {section}<span>{items.length}</span>
+              </a>)}
+            </nav>}
           </section>
           <div className="report-list">
+          <div className="report-intro">
+            <strong>{doc.title}</strong>
+            <p>{findings.length?'Choose a suggestion to review the original wording and edit it before saving.':'Review your details and check your exported PDF before applying.'}</p>
+          </div>
           {review.error && <section role="status"><h2>Basic results</h2><p>{review.error} Your score and basic checks are still available.</p></section>}
           {[{title:'AI review',items:ai},{title:'Suggested edits',items:report.findings}].map(group=>group.items.length>0&&
             <section key={group.title}><h2>{group.title}</h2>
-              {group.items.map((f,i)=><div key={i} className="finding">
+              {group.items.map((f,i)=><div key={i} id={'finding-'+findings.indexOf(f)} tabIndex={-1} className="finding">
                 <div><strong>{findingTitle(f)}</strong>
                   {f.node && locate(doc,f).value && <blockquote>{locate(doc,f).value}</blockquote>}
                   <p>{f.advice}</p>
@@ -180,7 +196,7 @@ export default function Analyzer(){
               </div>)}
             </section>)}
           {review.issues?.length===0 && <section><h2>AI review</h2><p>No additional suggestions.</p></section>}
-          {job.trim() && <section><h2>Job keywords</h2>
+          {job.trim() && <section id={keywords.length?'finding-'+(findings.length-1):undefined} tabIndex={-1} className="keyword-review"><h2>Job keywords</h2>
             <p>{report.keywords.length? (report.keywords.length-report.missing.length)+' of '+report.keywords.length+' terms found in your resume.':'Add more detail to compare terms.'}</p>
             {!!report.missing.length && <><strong>Missing terms</strong><div className="keyword-list">{report.missing.map(word=><span key={word}>{word}</span>)}</div>
               <small>Only include skills you actually have. Keyword overlap is separate from your score.</small>

@@ -15,7 +15,7 @@ Install dependencies with `npm ci`, then run `npm run dev`. Open the URL printed
 
 For local use, put `OPENROUTER_API_KEY` and/or `GROQ_API_KEY` in the ignored `.dev.vars` file, one KEY=value per line. Use the combined Pages server described in [Account setup](ACCOUNTS.md). For production, select the Web Apps account, run `npx wrangler pages secret put OPENROUTER_API_KEY --project-name retouchcv` and enter the key at the prompt. Repeat for the optional Groq key and redeploy. Never use a VITE_ prefix. Without keys, manual editing remains available.
 
-Writing allows 3 attempts per guest IP or 10 per account daily. AI scans allow 1 per guest IP or 5 per account. Both share a daily pool of 50 attempts, including failed generations. Counts reset at midnight UTC. Keep paid billing disabled.
+Writing allows 3 attempts per guest IP or 10 per account daily. AI scans allow 1 per guest IP or 5 per account. Both share a daily pool of 50 attempts, including failed generations. A failed scan moves its reservation into the shared failure count so the personal allowance is restored. Counts reset at midnight UTC. Keep paid billing disabled.
 
 ## Verify
 

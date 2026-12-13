@@ -58,7 +58,9 @@ Open **Check my resume** on the landing page, **Resume analyzer** in My resumes 
 
 **Fix now** opens the editor with the selected issue first. Review or revise the proposed text, then accept the edit, skip it or close the dialog to revisit it later. Missing facts require your input. The Guided tab tracks remaining, skipped and accepted suggestions for this resume in the same browser tab. Reviewing a suggestion uses no extra AI requests. Reviewed uploads are saved as new resumes only when you choose to edit them. Check again from the editor to compare scores.
 
-**Scan resume** starts the local checks and AI review together. Review the outgoing text before scanning. Personal info sections and hidden lines are omitted, but personal details elsewhere may remain. Each AI attempt counts toward a daily scan allowance of 1 per guest network or 5 per signed-in account, separate from writing allowances. Both features share the same 50-request daily pool. All allowances reset at midnight UTC. When AI is unavailable, the same button runs basic checks.
+**Scan resume** starts the local checks and AI review together. Review the outgoing text before scanning. Personal info sections and hidden lines are omitted, but personal details elsewhere may remain. The daily scan allowance is 1 per guest network or 5 per signed-in account. A backup attempt uses the same reservation. If both services fail, Retouch restores your personal scan. The shared pool of 50 daily requests still counts that attempt. All allowances reset at midnight UTC. When AI is unavailable, the same button runs basic checks.
+
+Each visible experience or project bullet contributes one measurable impact check. Review counts include AI advice and keyword suggestions, which are separate from the local score. Select a section name to jump to its first suggestion. Readiness labels are based on the local score, with Strong starting at 85 and Fair at 65. A perfect score means all local checks passed.
 
 ## Optional AI suggestions
 

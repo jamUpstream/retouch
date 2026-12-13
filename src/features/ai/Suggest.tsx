@@ -44,7 +44,7 @@ function Review({source,task,accept,close}:Props & {close:()=>void}){
     try {
       const response=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','X-Retouch-Account':session.user?.id??''},
         body:JSON.stringify(job.trim()?{task:'tailor',source,job}:{task,source}),
-        signal:AbortSignal.any([controller.signal,AbortSignal.timeout(35000)])})
+        signal:AbortSignal.any([controller.signal,AbortSignal.timeout(45000)])})
       const result=await response.json()
       updateUsage(result)
       if(response.status===429 && result.remaining===0) return

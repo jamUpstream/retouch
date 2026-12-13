@@ -4,6 +4,15 @@ import {createResume,newLine} from '../../src/domain/resume'
 import {review} from '../../worker/ai'
 
 const blank=()=>createResume({target:'',talk:'',level:null,template:'Classic'})
+test('every bullet contributes to impact and full marks require all local checks',()=>{
+  const doc=sample('Designer','Designer for retail brands.','Designed packaging for 10 stores.\nOrganized weekly meetings with clients.')
+  const fields=doc.sections.flatMap(s=>s.entries[0]!.lines)
+  for(const [name,text] of Object.entries({'Full name':'Ana Reyes',Email:'ana@example.com','Role and company':'Designer, Shop',Skills:'Packaging',School:'Example University'}))
+    fields.find(l=>l.name===name)!.text=text
+  expect(analyze(doc).score).toBeLessThan(100)
+  doc.sections.find(s=>s.type==='Experience')!.entries[0]!.bullets[1]!.text='Organized weekly meetings with 12 clients.'
+  expect(analyze(doc).score).toBe(100)
+})
 function sample(title:string,summary:string,talk:string){
   const doc=createResume({target:title,talk,level:null,template:'Classic'})
   doc.sections.find(s=>s.type==='Summary')!.entries[0]!.lines[0]!.text=summary
