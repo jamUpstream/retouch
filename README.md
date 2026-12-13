@@ -64,7 +64,9 @@ Guest resumes are local to this browser profile and origin. Clearing site data r
 
 Follow [Account setup](docs/ACCOUNTS.md) for the local Pages Worker, D1 migrations, Google credentials and free-tier limits. Run `npm run db:local` once, then `npm run dev:accounts` for the combined app and API. The regular Vite server runs the guest app independently.
 
-Signing in moves the guest library, including Trash, to the selected account after verification. For a shared device, check which resumes are present before signing in. Sign out from My resumes or the mobile Profile menu. Guest and account resumes use separate storage.
+Signing in moves the guest library, including Trash, to the selected account after verification. For a shared device, check which resumes are present before signing in. Guest and account resumes use separate storage.
+
+In My resumes, open **View profile** in the desktop sidebar or **Profile** in the mobile bottom bar. Use the pencil to edit your Retouch display name. Guest names stay in the browser. Signed-in names are saved to your account. This leaves your Google profile and resume text unchanged. Select the counts to browse resumes, folders or Trash. You can also reopen the last edited resume, access settings and sign out.
 
 ## Import and review
 

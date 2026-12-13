@@ -7,7 +7,8 @@ import { toast } from '../../components/Toast'
 import { Skeleton } from '../../components/Skeleton'
 import { GoogleOption } from '../../components/GuestControls'
 import { storageMessage } from '../../storage/guest'
-import { library,session,migrationError } from '../../storage/account'
+import { library,session,migrationError,profileName } from '../../storage/account'
+import { Avatar,Profile } from './Profile'
 import { filterResumes, type Library, type Action } from '../../domain/library'
 import { FolderButton, ResumeCard } from './ResumeCard'
 import '../../styles/workspace.css'
@@ -23,6 +24,7 @@ export default function LibraryPage() {
   const [selected,select] = useState('')
   const [removal,setRemoval]=useState<{id:string;revision:number;title:string}>()
   const [panel,setPanel] = useState<Panel>()
+  const [name,setName]=useState(profileName)
   const [error,setError] = useState('')
   const [busy,setBusy] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -111,6 +113,11 @@ export default function LibraryPage() {
             active={folder === f.id} pick={() => pick(f.id)}/>)}
           <button onClick={() => open('folder')}>+ New folder</button>
         </nav>
+        <button className="profile-trigger" aria-label="Profile" onClick={()=>open('profile')} aria-haspopup="dialog">
+          <Avatar name={name}/>
+          <span><strong>{name}</strong><small>View profile</small></span>
+          <span aria-hidden="true">›</span>
+        </button>
         <SettingsLink/>
         <a href="/" className="text-link">Back to home page</a>
       </aside>
@@ -121,8 +128,8 @@ export default function LibraryPage() {
           <input type="search" placeholder="Search your resumes" aria-label="Search resumes"
             value={query} onChange={e => setQuery(e.target.value)}/>
         </div>
-        <div className="guest-note"><p>{session.user?'Signed in as '+session.user.name:session.google?
-          'Sign in to move this browser’s resumes and Trash to your account.':'Saved on this device only.'}</p><GoogleOption/></div>
+        {!session.user && <div className="guest-note"><p>{session.google?
+          'Sign in to move this browser’s resumes and Trash to your account.':'Saved on this device only.'}</p><GoogleOption/></div>}
         {migrationError && <div className="guest-note" role="alert"><p>{migrationError}</p>
           <button onClick={()=>location.reload()}>Retry transfer</button></div>}
         <div className="tools"><ImportResume folder={data.folders.find(f=>f.id===folder)?.id}/><a className="text-link" href={createURL}>Start from a template</a></div>
@@ -175,10 +182,10 @@ export default function LibraryPage() {
           Profile
         </button>
       </nav>
-      <dialog ref={dialog} aria-labelledby="panel-title" aria-describedby={panel==='purge'?'purge-info':undefined}
+      <dialog ref={dialog} className={panel==='profile'?'profile-dialog':undefined} aria-labelledby="panel-title" aria-describedby={panel==='purge'?'purge-info':undefined}
         onClose={() => {setPanel(undefined);setRemoval(undefined);setError('')}}>
         <div className="lib-row">
-          <h2 id="panel-title">{panel==='purge'?'Delete permanently?':panel === 'profile' ? (session.user?'Account':'Guest profile') : panel === 'folder' ? 'New folder' :
+          <h2 id="panel-title">{panel==='purge'?'Delete permanently?':panel === 'profile' ? 'Profile' : panel === 'folder' ? 'New folder' :
             panel === 'rename' ? 'Rename resume' : panel === 'move' ? 'Move to folder' : selectedItem?.title}</h2>
           <button aria-label="Close" onClick={() => dialog.current?.close()}>×</button>
         </div>
@@ -189,7 +196,11 @@ export default function LibraryPage() {
             <button className="primary" disabled={busy} onClick={()=>save({type:'purge',id:removal.id,revision:removal.revision},'Resume permanently deleted.')}>Delete permanently</button>
           </div>
         </>}
-        {panel === 'profile' && <><p>{session.user?.name??'Sign in to move your resumes and Trash to your account.'}</p><GoogleOption/><a className="text-link" href="/">Back to home page</a></>}
+        {panel==='profile' && <Profile data={data} name={name} setName={setName} browse={id=>{
+          pick(id)
+          dialog.current?.close()
+          window.scrollTo(0,0)
+        }}/>}
         {(panel === 'folder' || panel === 'rename') && <form onSubmit={e => {
           e.preventDefault()
           const value = String(new FormData(e.currentTarget).get('value')).trim()

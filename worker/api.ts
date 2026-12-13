@@ -24,6 +24,11 @@ export async function api(req:Request,env:Env):Promise<Response>{
     if(method==='GET' && id && match?.[1]==='resumes') return json(await store.get(id))
     if(Number(req.headers.get('Content-Length'))>1800000) throw new Problem(413,'Resume exceeds the account size limit.')
     const body=method==='GET'?null:await req.json()
+    if(method==='PATCH' && path==='/api/profile'){
+      const {name}=z.object({name:z.string().trim().min(1).max(100)}).parse(body)
+      await env.DB.prepare('UPDATE users SET display_name=? WHERE id=?').bind(name,owner).run()
+      return json({name})
+    }
     if(method==='POST' && path==='/api/migrate') return await store.migrate(body)
     if(method==='PATCH' && path==='/api/library') return await store.modify(body)
     if(id && method==='PUT' && match?.[1]==='resumes') return await store.put(id,body)

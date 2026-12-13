@@ -45,7 +45,8 @@ export async function google(req:Request,env:Env,url:URL) {
     if(payload.nonce!==flow.nonce || !payload.sub || (payload.azp && payload.azp!==client_id)) throw Error()
     const name=typeof payload.name==='string'?payload.name.slice(0,100):'Google account'
     const now=Date.now(),ttl=604800
-    const user=await env.DB.prepare('INSERT INTO users VALUES (?,?,?,?) ON CONFLICT(google_sub) DO UPDATE SET display_name=excluded.display_name RETURNING id')
+    // Use Google's name only when creating the profile. Later edits belong to Retouch.
+    const user=await env.DB.prepare('INSERT INTO users VALUES (?,?,?,?) ON CONFLICT(google_sub) DO UPDATE SET google_sub=excluded.google_sub RETURNING id')
       .bind(crypto.randomUUID(),payload.sub,name,now).first<{id:string}>()
     const raw=await digest(crypto.randomUUID()+crypto.randomUUID())
     await env.DB.batch([
@@ -59,8 +60,8 @@ export async function session(req:Request,env:Env) {
   const token=read(req,'session')
   if(!token) return null
   const hash=await digest(token)
-  const user=await env.DB.prepare('SELECT users.id,display_name AS name FROM users JOIN sessions ON users.id=user_id WHERE token_hash=? AND expires_at>?')
-    .bind(hash,Date.now()).first<{id:string;name:string}>()
+  const user=await env.DB.prepare('SELECT users.id,display_name AS name,created_at AS createdAt FROM users JOIN sessions ON users.id=user_id WHERE token_hash=? AND expires_at>?')
+    .bind(hash,Date.now()).first<{id:string;name:string;createdAt:number}>()
   return user?{user,hash}:null
 }
 export async function logout(env:Env,hash:string){

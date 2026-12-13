@@ -75,6 +75,14 @@ test('orders, moves, trashes, restores and permanently deletes with revision gua
   for(const [i,type] of ['move','trash','restore','trash','purge'].entries()) expect((await modify(type,i+1)).status).toBe(200)
   expect((await call(alice,'resumes/'+two.id)).status).toBe(404)
 })
+test('display names are validated and isolated by account',async()=>{
+  expect((await call(alice,'profile','PATCH',{name:'  '})).status).toBe(400)
+  expect((await call(alice,'profile','PATCH',{name:'A'.repeat(101)})).status).toBe(400)
+  expect((await call(alice,'profile','PATCH',{name:'Wrong account'},bob)).status).toBe(403)
+  expect((await call(alice,'profile','PATCH',{name:'  Ana  '})).status).toBe(200)
+  expect((await (await call(alice,'session')).json()).user.name).toBe('Ana')
+  expect((await (await call(bob,'session')).json()).user.name).toBe(bob)
+})
 test('Google flow uses a challenge and rejects a mismatched callback, logout revokes the session',async()=>{
   const config={...env,APP_ORIGIN:origin,GOOGLE_CLIENT_ID:'client',GOOGLE_CLIENT_SECRET:crypto.randomUUID()}
   const start=await api(new Request(origin+'/api/auth/google'),config)

@@ -3,7 +3,7 @@ import { duplicateResume,resumeSchema } from '../domain/resume'
 import { librarySchema,type Action,type Library } from '../domain/library'
 import { guestLibrary,localTransaction } from './guest'
 
-const sessionSchema=z.object({user:z.object({id:z.uuid(),name:z.string()}).nullable(),google:z.boolean()})
+const sessionSchema=z.object({user:z.object({id:z.uuid(),name:z.string(),createdAt:z.number().optional()}).nullable(),google:z.boolean()})
 export let session:z.infer<typeof sessionSchema>={user:null,google:false}
 export let migrationError=''
 export const authResult=new URLSearchParams(location.search).get('auth')
@@ -26,6 +26,16 @@ async function request(path:string,method='GET',body?:unknown) {
 export async function logout(){
   await request('logout','POST',{})
   location.replace('/resumes')
+}
+export function profileName(){
+  if(session.user) return session.user.name
+  try {return localStorage.getItem('retouch.guestName') || 'Guest'} catch {return 'Guest'}
+}
+export async function saveProfileName(name:string){
+  if(session.user){
+    const saved=await request('profile','PATCH',{name})
+    session.user.name=saved.name
+  } else localStorage.setItem('retouch.guestName',name)
 }
 const list=async()=>librarySchema.parse(await request('library'))
 const fetchResume=async(id:string)=>resumeSchema.parse(await request('resumes/'+id))
