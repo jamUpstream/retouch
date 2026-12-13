@@ -10,7 +10,7 @@ const headings:Record<string,Section['type']>={
   certifications:'Certifications',certificates:'Certifications',awards:'Custom',languages:'Custom',
   interests:'Custom',references:'Custom','volunteer experience':'Custom',publications:'Custom'
 }
-const marker=/^(?:[-*–]\s+|[•●▪◦‣]\s*)/
+export const marker=/^(?:[-*–]\s+|[•●▪◦‣]\s*)/
 const date=/\b(?:19|20)\d\d\b/
 const link=/^(?:https?:\/\/|www\.|[\w-]+\.[a-z]{2,}(?:\/|$))/i
 

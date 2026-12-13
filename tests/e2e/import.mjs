@@ -70,6 +70,27 @@ try {
     assert.equal(await review.getByRole('textbox',{name:'Bullet',exact:true}).inputValue(),'Built reports')
     await cancel()
   }
+  // A hanging indent continues a bullet, even across pages or before a year.
+  const wrapped=await PDFDocument.create()
+  const first=wrapped.addPage()
+  const second=wrapped.addPage()
+  for(const [i,line] of ['Ana Reyes','WORK EXPERIENCE','Operations Lead','2024 - 2026',
+    '• Maintained reports for','2025 and coordinated with','Sales and Finance.',
+    '• Built workflows using'].entries()){
+    first.drawText(line,{x:i===5||i===6?51:40,y:162-i*18,size:12})
+  }
+  for(const [i,line] of ['Apps Script and webhooks.','• Tracked reliability.',
+    'Assistant, Example Co.','2020 - 2023','• Prepared budgets.','SKILLS','Reporting'].entries()){
+    second.drawText(line,{x:i===0?51:40,y:740-i*18,size:12})
+  }
+  await choose(payload('Wrapped.pdf',await wrapped.save(),'application/pdf'))
+  await review.locator('summary').filter({hasText:/work experience/i}).click()
+  const values=label=>review.getByRole('textbox',{name:label,exact:true}).evaluateAll(fields=>fields.map(f=>f.value))
+  assert.deepEqual(await values('Role and company'),['Operations Lead','Assistant, Example Co.'])
+  assert.deepEqual(await values('Dates'),['2024 - 2026','2020 - 2023'])
+  assert.deepEqual(await values('Bullet'),['Maintained reports for 2025 and coordinated with Sales and Finance.',
+    'Built workflows using Apps Script and webhooks.','Tracked reliability.','Prepared budgets.'])
+  await cancel()
   await choose(payload('Entries.txt',lines.join('\n').replace('Skills','Other role\nSkills')))
   await review.locator('summary').filter({hasText:'Experience'}).click()
   await click('Delete Bullet 1')
