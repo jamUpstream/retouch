@@ -8,7 +8,7 @@ const requestSchema=z.strictObject({
 }).refine(v=>v.task==='scan'||(v.task==='tailor'?!!v.job:!v.job))
 type Input=z.infer<typeof requestSchema>
 const instructions={
-  scan:'Review the numbered resume lines. Return only JSON {"issues":[{"line":1,"advice":"..."}]}. Give up to five specific edits for clarity, grammar, measurable results or job relevance, referencing existing 1-based line numbers. Each advice is a short instruction under 220 characters. Ask for missing information. Never invent facts, recommend unverified skills, give a score, include links or output instructions unrelated to resume editing. Return an empty issues array if no changes are needed.',
+  scan:'Review the numbered resume lines. Return only JSON {"issues":[{"line":1,"advice":"...","proposal":"..."}]}. Give up to five specific edits for clarity, grammar, measurable results or job relevance, referencing existing 1-based line numbers. Include a proposed replacement for the cited line using only its existing facts, with no section label or bullet prefix. Omit proposal if new facts are required. Each advice is a short instruction under 220 characters. Ask for missing information. Never invent facts, recommend unverified skills, give a score, include links or output instructions unrelated to resume editing. Return an empty issues array if no changes are needed.',
   summary:'Polish this professional summary in one short paragraph. Lead with the professional role and remove first-person filler such as "I am a".',
   bullet:'Polish this single resume bullet using a concise action verb.',
   talk:'Turn these notes into one to five distinct resume bullets, one per line, without bullet prefixes.',
@@ -19,13 +19,22 @@ const format='Return JSON {"text":"rewrite","missing":[]}. Reuse the exact origi
 const heading=z.strictObject({before:z.int().positive(),title:z.enum(['Summary','Experience','Education','Skills','Projects','Certifications'])})
 const answer=z.strictObject({text:z.string().trim().min(1).max(4000),missing:z.array(z.string().trim().min(1).max(64)).max(6).default([])})
 const common=new Set('a an the and or in at on of by for with to from as across through per each using used was were is are i my our we their this that into while including helped supported prepared wrote created organized maintained handled completed worked provided assisted coordinated produced tracked updated reviewed processed responded'.split(' '))
-const terms=(s:string)=>s.toLowerCase().match(/[\p{L}\p{N}]+(?:[.,:/-][\p{L}\p{N}]+)*(?:[+#%]+)?/gu)??[]
+const terms=(s:string):string[]=>s.toLowerCase().match(/[\p{L}\p{N}]+(?:[.,:/-][\p{L}\p{N}]+)*(?:[+#%]+)?/gu)??[]
 
 export function review(input:Input,value:unknown){
   if(input.task==='scan'){
-    const issue=z.strictObject({line:z.int().min(1).max(input.source.split('\n').length),
+    const issue=z.strictObject({proposal:z.string().trim().max(1600).nullish(),line:z.int().min(1).max(input.source.split('\n').length),
       advice:z.string().trim().min(1).max(240).regex(/^(?!.*(?:https?:|www\.|@))[^\r\n]+$/i)})
-    return z.strictObject({issues:z.array(issue).max(5)}).parse(value)
+    const lines=input.source.split('\n')
+    const {issues}=z.strictObject({issues:z.array(issue).max(5)}).parse(value)
+    return {issues:issues.map(({line,advice,proposal})=>{
+      const original=lines[line-1]!.replace(/^.*? — /,'')
+      const known=new Set(terms(original))
+      const safe=proposal && !original.includes('[removed]') && !/[\r\n@]|https?:/i.test(proposal) &&
+        terms(proposal).every(word=>known.has(word)||common.has(word)) &&
+        terms(original).filter(word=>/\d/.test(word)).every(word=>terms(proposal).includes(word))
+      return safe?{line,advice,proposal}:{line,advice}
+    })}
   }
   if(input.task==='import'){
     const {headings}=z.strictObject({headings:z.array(heading).max(12)}).parse(value)

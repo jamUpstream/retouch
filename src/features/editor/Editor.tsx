@@ -11,10 +11,11 @@ import { browserMeasure,paginate } from '../../layout/pages'
 import { StylePanel } from './StylePanel'
 import { ExportDialog } from './ExportDialog'
 import { Preview } from '../library/Preview'
-import { kinds, newLine, newSection, newEntry, withContactFields, type Resume } from '../../domain/resume'
+import { newLine, newSection, newEntry, withContactFields, type Resume } from '../../domain/resume'
 import { storageMessage } from '../../storage/guest'
 import { openResume } from '../../storage/account'
 import { Blocks, Guided } from './Blocks'
+import { useFixes } from './ReviewFixes'
 import { EditorUsage } from '../ai/Usage'
 import { formatShortcut } from './LineTools'
 import { Paper } from './Paper'
@@ -71,19 +72,11 @@ function Workspace({initial,pending}:{initial:Resume;pending:boolean}) {
       <path d="M15 5l4 4M4 16 17 3a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1z"/>
     </svg>
   </button>
-  const [target]=useState(()=>{
-    const params=new URLSearchParams(location.search)
-    const type=kinds.find(k=>k===params.get('section'))
-    if(!type||params.get('from')!=='analyzer') return
-    const node=params.get('node')
-    const section=initial.sections.find(s=>s.id===node||s.entries.some(e=>[...e.lines,...e.bullets].some(l=>l.id===node)))
-      ??initial.sections.find(s=>s.type===type&&s.visible)??initial.sections.find(s=>s.type===type)
-    let advice=''
-    try{advice=sessionStorage.getItem('retouch.fix.'+initial.id)??''}catch{}
-    return {type,node,section,advice}
-  })
-  const [active,select] = useState(target?.section?.id ?? (target?'':doc.sections[0]?.id ?? ''))
-  const [tab,setTab] = useState('Blocks')
+  const review=useFixes(doc,change)
+  const target=review.started?review.first:undefined
+  const badge=review.remaining>0?<span aria-hidden="true" className="review-count">{review.remaining}</span>:null
+  const [active,select] = useState(doc.sections.find(s=>s.visible&&s.type===target?.section)?.id??doc.sections[0]?.id??'')
+  const [tab,setTab] = useState(target?'Guided':'Blocks')
   const [preview,setPreview] = useState(false)
   const [selected,choose]=useState('')
   const [exporting,setExporting]=useState(false)
@@ -99,17 +92,6 @@ function Workspace({initial,pending}:{initial:Resume;pending:boolean}) {
   const pages=useMemo(()=>loaded===doc.style.font && (paged || exporting)
     ?paginate(doc,browserMeasure()):undefined,[doc,loaded,paged,exporting])
   const panel = useRef<HTMLDivElement>(null)
-  useEffect(()=>{
-    if(!target) return
-    const frame=requestAnimationFrame(()=>{
-      const fields=panel.current?.querySelectorAll<HTMLElement>('[data-node]')
-      const field=Array.from(fields??[]).find(el=>el.dataset.node===target.node)
-      const start=field??panel.current?.querySelector<HTMLElement>(target.section?'.expanded button':'.add-section select')
-      start?.focus({preventScroll:true})
-      start?.scrollIntoView({block:'center'})
-    })
-    return ()=>cancelAnimationFrame(frame)
-  },[target])
   useEffect(()=>{
     if(doc.template==='Photo') {
       panel.current?.scrollTo(0,0)
@@ -202,6 +184,7 @@ function Workspace({initial,pending}:{initial:Resume;pending:boolean}) {
         </div>
       </form>
     </dialog>
+    {review.modal}
     {exporting && <ExportDialog doc={doc} nameButton={nameButton} pages={pages} close={()=>setExporting(false)}
       preview={()=>{setExporting(false);setPreview(true);setPaged(true)}}/>}
     {error && <div className="editor-notice">
@@ -211,7 +194,7 @@ function Workspace({initial,pending}:{initial:Resume;pending:boolean}) {
       <aside aria-label="Resume editor">
         {tab==='Blocks' && nameButton}
         <div className="segments">
-          {['Blocks','Guided','Style'].map(t=><button key={t} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t}</button>)}
+          {['Blocks','Guided','Style'].map(t=><button key={t} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t}{t==='Guided'&&badge}</button>)}
         </div>
         <div className="strength">
           <strong>Resume strength {score}%</strong>
@@ -219,13 +202,13 @@ function Workspace({initial,pending}:{initial:Resume;pending:boolean}) {
           <progress max="100" value={score} aria-label="Resume strength"/>
           <div className="editor-analysis">
             <EditorUsage/>
-            <a href={'/analyze?id='+doc.id} onClick={exit}>{target?'Check again':'Analyze resume'}</a>
+            <a href={'/analyze?id='+doc.id} onClick={exit}>{review.first?'Check again':'Analyze resume'}</a>
           </div>
-          {target?.advice && tab==='Blocks' && <small className="fix-tip">{target.advice}</small>}
         </div>
         <div className="panel-scroll" ref={panel}>
+          {tab==='Guided' && review.checklist}
           {photo.controls}
-          {tab==='Blocks' ? <Blocks {...props} initialKind={target?.type}/> : tab==='Guided' ? <Guided {...props}/> :
+          {tab==='Blocks' ? <Blocks {...props} initialKind={target?.section}/> : tab==='Guided' ? <Guided {...props}/> :
             <StylePanel {...{doc,change,selected,choose}}/>}
         </div>
       </aside>
@@ -238,7 +221,7 @@ function Workspace({initial,pending}:{initial:Resume;pending:boolean}) {
           if(item.tab!=='Preview') setTab(item.tab)
         }}>
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d={item.icon}/></svg>
-        {item.name}
+        {item.name}{item.tab==='Guided'&&badge}
       </button>)}
     </nav>
   </div>

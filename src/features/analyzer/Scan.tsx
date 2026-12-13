@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import type {analyze,Finding} from '../../domain/analysis'
+import type {analyze} from '../../domain/analysis'
 import {session} from '../../storage/account'
 import {readUsage,type Usage} from '../ai/Usage'
 
@@ -8,7 +8,7 @@ export function useScan(){
   const [busy,setBusy]=useState(false)
   const [usage,setUsage]=useState<Usage>()
   const [now,setNow]=useState(Date.now)
-  const [issues,setIssues]=useState<{line:number;advice:string}[]>()
+  const [issues,setIssues]=useState<{line:number;advice:string;proposal?:string}[]>()
   const [error,setError]=useState('')
   const pending=useRef<AbortController|null>(null)
   useEffect(()=>{
@@ -65,21 +65,4 @@ export function useScan(){
   const allowance=usage?usage.personalRemaining+' of '+usage.limit+' AI scans left · '+usage.siteRemaining+'/50 shared requests left · Resets in '+Math.floor(minutes/60)+'h '+minutes%60+'m':
     '1 AI scan per guest network or 5 per account daily · 50 shared requests a day'
   return {busy,scan,cancel:()=>pending.current?.abort(),issues,error,allowance,unavailable}
-}
-
-export function ScanResults({report,review,fix}:{report:Report;review:ReturnType<typeof useScan>;fix:(finding:Finding)=>void}){
-  const {issues,busy,error,cancel}=review
-  if(busy) return <button onClick={cancel}>Cancel AI review</button>
-  if(!issues) return <section role="status"><h2>Basic results</h2><p>{error} Your score and suggested edits are still available.</p></section>
-  return <section>
-    <h2>AI review</h2>
-      {!issues.length && <p>No additional suggestions. Double-check your facts and dates.</p>}
-      {issues.map(({line,advice},i)=>{
-        const row=report.scanRows[line-1]
-        return row && <div className="finding" key={i}>
-          <div><strong>{row.section}</strong><blockquote>{row.text.split(' — ').slice(1).join(' — ')}</blockquote><p>{advice}</p></div>
-          <button onClick={()=>fix({...row,advice})}>Fix now</button>
-        </div>
-      })}
-  </section>
 }

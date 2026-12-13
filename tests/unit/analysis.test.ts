@@ -36,3 +36,11 @@ test('AI reviews must reference real resume lines and never supply a score',()=>
   for(const change of [{line:0},{line:2},{advice:'See https://example.com'}])
     expect(()=>review(data,{issues:[{...issue,...change}]})).toThrow()
 })
+test('scan proposals must preserve numbers and use facts from their own line',()=>{
+  const data={task:'scan' as const,source:'Experience · Bullet — I wrote 12 reports\nSkills · Skills — Python'}
+  const issue={line:1,advice:'Lead with the action.'}
+  const run=(proposal:string)=>review(data,{issues:[{...issue,proposal}]})
+  expect(run('Wrote 12 reports.')).toEqual({issues:[{...issue,proposal:'Wrote 12 reports.'}]})
+  for(const text of ['Wrote 13 reports','Wrote reports','Wrote 12 Python reports','Wrote 12 reports for Acme'])
+    expect(run(text)).toEqual({issues:[issue]})
+})

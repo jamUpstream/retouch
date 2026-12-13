@@ -5,12 +5,28 @@
 .analyzer h1 { margin:clamp(32px,5vw,56px) 0 8px; font-size:clamp(38px,5vw,56px); letter-spacing:-.035em }
 .analyzer h2 { margin:0; font:400 29px/1.15 var(--font-heading); letter-spacing:-.02em }
 .analyzer small { display:block; font-size:13px }
-.analysis-grid { display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); align-items:start; gap:28px; margin-top:32px }
-.analysis-grid section,.analysis-results,.analysis-input fieldset,.uploaded { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; margin:0; min-width:0 }
-.analysis-results { outline:none; scroll-margin:18px }
-.analysis-grid section { border:1px solid var(--line); padding:clamp(20px,2.5vw,32px); border-radius:20px }
-.analysis-grid .analysis-intro { background:var(--soft); border-color:transparent; gap:24px }
-.analysis-intro div + div { border-top:1px solid var(--line); padding-top:20px }
+
+.analysis-stage { max-width:570px; margin:clamp(36px,8vh,88px) auto 0 }
+.analysis-stage.stage-3 { max-width:none; margin-top:40px }
+.analysis-stage h1 { font-size:clamp(35px,4vw,46px); margin:26px 0 10px; outline:none; text-wrap:balance }
+.analysis-steps,.analysis-actions,.chosen-resume,.scan-progress { display:flex; align-items:center; justify-content:space-between; gap:16px }
+.analysis-steps { font-weight:600; color:var(--violet); font-size:14px }
+.analysis-steps progress { flex:1; min-width:0; height:6px; border:none; border-radius:4px; overflow:hidden; background:var(--soft); accent-color:var(--primary) }
+.analysis-steps progress::-webkit-progress-bar { background:var(--soft) }
+.analysis-steps progress::-webkit-progress-value { background:var(--primary); border-radius:4px }
+.analysis-input,.analysis-actions,.scan-progress { margin-top:24px }
+.analysis-actions { flex-wrap:wrap }
+.analysis-input .analysis-actions { margin-top:4px }
+.chosen-resume,.scan-progress { background:var(--soft); padding:12px 18px; border-radius:16px }
+.chosen-resume button,.scan-progress button { background:var(--bg); flex:none }
+.scan-progress .ai-working { flex:1 }
+.scan-progress .ai-working div { background:var(--bg) }
+.analysis-results { display:grid; grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr); align-items:start; gap:28px; margin-top:32px }
+.analysis-results section,.report-list,.analysis-input fieldset,.uploaded { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; min-width:0; margin:0 }
+.analysis-results section { border:1px solid var(--line); padding:clamp(20px,2.5vw,32px); border-radius:20px }
+@media(min-width:801px) and (min-height:680px) {
+  .score-card { position:sticky; top:22px }
+}
 .analysis-input fieldset { border:none; padding:0 }
 .analysis-input label { font-weight:550; display:grid; gap:8px }
 .analysis-input :is(select,textarea) { font-weight:400 }
@@ -37,8 +53,9 @@
 .analyzer pre { white-space:pre-wrap; max-height:260px; overflow:auto; background:var(--soft); border-radius:10px; padding:14px; font:14px/1.6 var(--font-ui) }
 .analyzer .ai-working { padding:0 }
 @media(max-width:800px){
-  .analysis-grid { grid-template-columns:minmax(0,1fr); margin-top:24px; gap:20px }
+  .analysis-results { grid-template-columns:minmax(0,1fr); margin-top:24px; gap:20px }
   .analyzer { max-width:620px }
+  .scan-progress { display:grid }
   .analyzer header { height:64px }
   .score-head { gap:14px }
   .score-ring { width:86px; padding:6px }
@@ -48,7 +65,7 @@
   .finding { align-items:start; flex-direction:column; gap:12px }
 }
 @media(prefers-reduced-motion:no-preference){
-  .analysis-results section { animation:analysis-enter .22s var(--ease) backwards }
+  .analysis-input,.analysis-results section { animation:analysis-enter .22s var(--ease) backwards }
   .analysis-results section:nth-child(n+2) { animation-delay:65ms }
   @keyframes analysis-enter { from { opacity:0; transform:translateY(5px) } }
 }

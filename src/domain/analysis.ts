@@ -1,6 +1,7 @@
 import type {Resume,Section} from './resume'
 
-export type Finding={section:Section['type'];node?:string;advice:string}
+export type Finding={section:Section['type'];field:string;node?:string;advice:string;proposal?:string}
+export const findingTitle=(f:Finding)=>f.section===f.field?f.field:f.section+' · '+f.field
 const stop=new Set('the and you your our for with from this that will are who has have can all new any into their they able must work role job team years year experience required preferred skills including responsibilities qualifications ability strong looking candidate join about company part using such need should other highly ideal excellent working position knowledge minimum please apply'.split(' '))
 function words(text:string){
   return text.toLowerCase().match(/[\p{L}\p{N}]+(?:[+#]+|\.[\p{L}\p{N}]+)?/gu)??[]
@@ -21,33 +22,33 @@ export function analyze(doc:Resume,job=''){
   const missingHeading=sections.find(s=>s.type!=='Personal info'&&!s.heading.trim())
   const role=field('Role and company')??field('Project name')
   const findings:Finding[]=[]
-  function check(pass:unknown,section:Finding['section'],advice:string,node?:string){
-    if(!pass) findings.push({section,advice,node})
+  function check(pass:unknown,section:Finding['section'],field:string,advice:string,node?:string){
+    if(!pass) findings.push({section,field,advice,node})
     return Boolean(pass)
   }
   const checks={
     'Contact details':[
-      check(field('Full name'),'Personal info','Add your full name so employers can identify your resume.'),
-      check(rows.some(r=>r.section==='Personal info'&&(/\S+@\S+\.\S+/.test(r.text)||r.text.replace(/\D/g,'').length>=7)),'Personal info','Include a valid email address or phone number.')
+      check(field('Full name'),'Personal info','Full name','Add your full name so employers can identify your resume.'),
+      check(rows.some(r=>r.section==='Personal info'&&(/\S+@\S+\.\S+/.test(r.text)||r.text.replace(/\D/g,'').length>=7)),'Personal info','Email','Add a working email address so employers can reach you.')
     ],
     'Section structure':[
-      check(!missingHeading&&rows.some(r=>r.section!=='Personal info'),missingHeading?.type??'Summary','Use clear headings and include content under each one.',missingHeading?.id),
-      check(summary,'Summary','Add a short summary of your role and most relevant experience.'),
-      check(field('Skills'),'Skills','List the tools and skills you actually use.'),
-      check(field('School')||field('Certification'),'Education','Include your education or relevant certifications.')
+      missingHeading?check(false,missingHeading.type,'Section heading','Give this section a clear heading.',missingHeading.id):rows.some(r=>r.section!=='Personal info'),
+      check(summary,'Summary','Summary','Add a short summary of your role and most relevant experience.'),
+      check(field('Skills'),'Skills','Skills','List the tools and skills you actually use.'),
+      check(field('School')||field('Certification'),'Education','School','Add the school or training provider you attended.')
     ],
     'Experience & impact':[
-      check(role,'Experience','Add a job or project with its title and organization.'),
-      check(bullets.length,role?.section??'Experience','Describe your contribution in a bullet under a job or project.'),
-      check(bullets.some(b=>/\d/.test(b.text)),bullets[0]?.section??'Experience','Show the scale of your work with a verified number, such as weekly volume.',bullets[0]?.node)
+      check(role,'Experience','Role and company','Add a job or project with its title and organization.'),
+      check(bullets.length,role?.section??'Experience','Bullet','Describe your contribution in a bullet under a job or project.'),
+      !!bullets.length&&check(bullets.some(b=>/\d/.test(b.text)),bullets[0]!.section,'Bullet','Show the scale of your work with a verified number, such as weekly volume.',bullets[0]!.node)
     ],
     'Writing clarity':[
       ...(bullets.length?[
-        check(!weak,weak?.section??'Experience','Start with a specific action and explain what it achieved.',weak?.node),
-        check(!long,long?.section??'Experience','Split this long bullet into shorter points.',long?.node),
-        check(!repeated,repeated?.section??'Experience','Replace the repeated bullet with a distinct contribution.',repeated?.node)
+        check(!weak,weak?.section??'Experience','Bullet','Start with a specific action and explain what it achieved.',weak?.node),
+        check(!long,long?.section??'Experience','Bullet','Split this long bullet into shorter points.',long?.node),
+        check(!repeated,repeated?.section??'Experience','Bullet','Replace the repeated bullet with a distinct contribution.',repeated?.node)
       ]:[false,false,false]),
-      !!summary&&check(words(summary.text).length<=80,'Summary','Shorten your summary to the highlights most relevant to this role.',summary.node)
+      !!summary&&check(words(summary.text).length<=80,'Summary','Summary','Shorten your summary to the highlights most relevant to this role.',summary.node)
     ]
   }
   const groups=Object.entries(checks).map(([label,values])=>({label,passed:values.filter(Boolean).length,total:values.length}))
