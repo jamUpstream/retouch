@@ -106,7 +106,7 @@ test('guest transfer survives a lost response and account edits persist across s
     await click('Retry')
     await page.locator('[data-state=Saved]').waitFor()
     await page.goto(origin+'/resumes')
-    await click('Profile')
+    await page.locator('.profile-trigger').click()
     await click('Edit display name')
     await page.getByLabel('Display name',{exact:true}).fill('Test Writer')
     await click('Save name')

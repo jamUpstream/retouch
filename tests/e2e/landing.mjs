@@ -51,7 +51,7 @@ try {
   await atLayout(0)
   await button('Sidebar').click()
   await atLayout(2)
-  await link('Sidebar').press('ArrowRight')
+  await page.locator('.gallery').getByRole('link',{name:'Use '+'Sidebar'}).press('ArrowRight')
   await atLayout(3)
   await button('Centre').click()
   await atLayout(1)
@@ -161,7 +161,7 @@ try {
   await summary.dragTo(button('Reorder Experience'), {steps:10})
   assert.equal(await rows.first().innerText(), 'Summary')
   for (const name of ['Centre','Sidebar','Classic','Compact','Modern','Photo','Column']) {
-    await link(name).click()
+    await page.locator('.gallery').getByRole('link',{name:'Use '+name}).click()
     await page.waitForURL(url+'start?template='+name)
     await page.goBack()
   }

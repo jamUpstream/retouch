@@ -10,11 +10,22 @@ Review your changes and commit them on `main`. Run `npm run release` from a clea
 
 The site uses Cloudflare Direct Upload. A plain Git push updates the repository only. For database changes, follow the [migration instructions](docs/ACCOUNTS.md) before deploying dependent code.
 
+### Launch checklist
+
+1. Use Node 24 and run `npm ci`. Install the test browser with `npx playwright install chromium` if Chrome is unavailable.
+2. Run `npm test`, `npm run build` and `npm run test:e2e`. The browser suite uses the current `dist/` and runs separately from `npm run release`. Account tests simulate sign-in with a temporary database.
+3. Check a phone and a desktop browser with sample data. Try keyboard navigation, pinch zoom, a suggested edit, reload after saving and an export. Use a test account for real Google sign-in and cross-device sync. A live AI scan uses quota.
+4. Commit the reviewed files, then run `npm run release`. Keep credentials, test downloads and local databases out of Git.
+5. Verify that GitHub main matches `git rev-parse HEAD`. Check the production deployment under **Web Apps → Workers & Pages → retouchcv**. Open the landing page and analyzer directly and check their titles and sharing previews. Verify that `/resumes` loads in a clean browser and offers sign-in.
+
+If a release breaks the app, revert the affected code commit and run the release command again. Check compatibility with the current D1 schema first. Reverting code leaves the database unchanged.
+
 ## Run locally
 
 Install dependencies with `npm ci`, then run `npm run dev`. Open the URL printed by Vite.
 
 - `/` opens the landing page.
+- `/analyze` checks a resume and offers edits to review in the editor.
 - `/start` opens guided setup. Returning guests and signed-in users go straight to the target role. Skip opens a new blank resume in the selected folder and layout. My resumes returns to the library.
 - `/resumes` opens My resumes. Use the card options to rename, copy, reorder, move, trash or restore.
 - `/settings` controls theme, interface size (Standard, Comfortable or Large), reduced motion, the default template and starting preview zoom. Standard uses the original compact spacing. Settings are stored per browser. Interface size changes the app’s text and spacing independently of resume styling and print dimensions.
@@ -118,6 +129,8 @@ Processing limits are 100 PDF pages, 100,000 extracted characters, 3,000 lines, 
 ## Verify
 
 Run `npm test` for unit tests. Run `npm run build` before `npm run test:e2e` to test the current production build. Browser checks use Playwright Chromium or installed Google Chrome. Install Chromium with `npx playwright install chromium` if needed.
+
+Run `node tests/e2e/launch.mjs` after building for the responsive and accessibility checks alone. It tests both themes at seven widths from 320 to 2560 pixels with large text and reduced motion, runs axe at 390 and 1440 pixels, and checks that document libraries load on demand. Automated checks cover a subset of accessibility requirements.
 
 Generated builds go to `dist/`. Browser screenshots go to `output/playwright/`. Both folders are ignored by Git.
 

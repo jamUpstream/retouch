@@ -59,7 +59,7 @@ export function useDocument(initial: Resume,pending=false) {
     function keys(e: KeyboardEvent) {
       if (!(e.ctrlKey || e.metaKey) || e.altKey || e.isComposing) return
       const key = e.key.toLowerCase()
-      if (!['z','y','s'].includes(key)) return
+      if (!['z','y','s'].includes(key) || e.defaultPrevented || document.querySelector('dialog[open]')) return
       e.preventDefault()
       if (key === 's') void saveNow()
       else dispatch({type: key === 'y' || e.shiftKey ? 'redo' : 'undo'})

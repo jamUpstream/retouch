@@ -46,11 +46,9 @@ export default function LibraryPage() {
         .catch(err => { if (live) setError(storageMessage(err)) })
     }
     refresh()
-    window.addEventListener('pageshow',refresh)
     window.addEventListener('focus',refresh)
     return () => {
       live = false
-      window.removeEventListener('pageshow',refresh)
       window.removeEventListener('focus',refresh)
     }
   },[])
@@ -124,7 +122,7 @@ export default function LibraryPage() {
             active={folder === f.id} pick={() => pick(f.id)}/>)}
           <button onClick={() => open('folder')}>+ New folder</button>
         </nav>
-        <button className="profile-trigger" aria-label="Profile" onClick={()=>open('profile')} aria-haspopup="dialog">
+        <button className="profile-trigger" onClick={()=>open('profile')} aria-haspopup="dialog">
           <Avatar name={name}/>
           <span><strong>{name}</strong><small>View profile</small></span>
           <span aria-hidden="true">›</span>

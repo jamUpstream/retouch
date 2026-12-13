@@ -54,7 +54,7 @@ export function TemplateCarousel() {
       next?.scrollIntoView({block:'nearest',inline:'nearest'})
     }}>
       {templates.map(name=>
-        <a key={name} aria-label={name} href={'/start?template=' + name}>
+        <a key={name} href={'/start?template=' + name}>
           <TemplatePreview template={name}/><span>Use {name} →</span><small>{layouts[name].description}</small>
         </a>
       )}

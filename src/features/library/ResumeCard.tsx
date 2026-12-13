@@ -31,8 +31,8 @@ export function ResumeCard({resume, children}: {resume: Resume; children: ReactN
           aria-label={'Drag ' + title} title="Drag to reorder or move to a folder. Use options for keyboard controls.">⠿</button>}
         <OptionsMenu label={'Options for ' + title}>{children}</OptionsMenu>
       </div>
-      <a aria-label={'Open ' + title} href={'/editor/' + id}>
-        <div className="card-frame">
+      <a href={'/editor/' + id}>
+        <div className="card-frame" aria-hidden="true">
           <div className="sheet" style={{backgroundImage:layout.rail?'linear-gradient(90deg,'+resume.style.accent+' 2.4%,white 2.4%)':undefined}}>
             {template==='Photo' && resume.photo && <img src={resume.photo} alt="" style={{float:'right',width:'28%',marginLeft:6,borderRadius:resume.photoShape==='Circle'?'50%':0}}/>}
             <div style={{textAlign:alignment(resume,'Full name',name?.format),color:face.color,
