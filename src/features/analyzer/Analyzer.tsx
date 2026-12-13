@@ -126,6 +126,10 @@ export default function Analyzer(){
           <small>Your file is read on this device. You can review the extracted text before scanning.</small>
           </>:<>
           <div className="chosen-resume"><strong>{doc?.title}</strong><button onClick={()=>setStep(1)}>Change</button></div>
+          {draft && draft.checksForExport.length>0 && <details>
+            <summary>Text checks · {draft.checksForExport.length} to review · Free</summary>
+            {draft.checksForExport.map(item=><p key={item.node+item.kind}><strong>{item.field}</strong> · {item.advice}</p>)}
+          </details>}
           <label>Job description (optional)
             <textarea rows={5} maxLength={4000} placeholder="Paste a job listing to compare keywords" value={job} onChange={e=>{setJob(e.target.value);setReport(undefined)}}/>
           </label>

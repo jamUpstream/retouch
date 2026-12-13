@@ -4,7 +4,7 @@ import { ImportError,maxText } from './read'
 
 GlobalWorkerOptions.workerSrc=worker
 
-export async function pdfText(bytes:Uint8Array,signal:AbortSignal) {
+export async function pdfText(bytes:Uint8Array,signal:AbortSignal,verifyExport=false) {
   signal.throwIfAborted()
   const task=getDocument({data:bytes,useWorkerFetch:false,useWasm:false,stopAtErrors:true,disableFontFace:true})
   const abort=()=>void task.destroy()
@@ -16,6 +16,13 @@ export async function pdfText(bytes:Uint8Array,signal:AbortSignal) {
     for(let i=1;i<=pdf.numPages;i++) {
       const page=await pdf.getPage(i)
       const content=await page.getTextContent()
+      if(verifyExport){
+        // Preserve PDF.js reading order and explicit spaces without import layout heuristics.
+        for(const item of content.items) if('str' in item) text+=item.str+(item.hasEOL?'\n':'')
+        text+='\n'
+        page.cleanup()
+        continue
+      }
       let y:number|undefined
       let end=0
       for(const item of content.items) {

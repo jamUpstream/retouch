@@ -57,8 +57,8 @@ export function content(doc:Resume) {
   })
 }
 
-export function plainText(doc:Resume) {
-  return content(doc).map(s=>(s.label?s.label.text+'\n':'')+s.entries.map(entry=>
+export function plainText(doc:Resume,uppercaseHeadings=false) {
+  return content(doc).map(s=>(s.label?(uppercaseHeadings?s.label.text.toUpperCase():s.label.text)+'\n':'')+s.entries.map(entry=>
     entry.map(l=>(l.name==='Bullet'?'• ':'')+l.text).join('\n')).join('\n\n')).join('\n\n')+'\n'
 }
 

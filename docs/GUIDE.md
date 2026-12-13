@@ -24,6 +24,14 @@ Select Full name and use Center (Ctrl or Cmd + E) to center just your name. Use 
 
 Export runs locally. PDF preserves the Pages layout with embedded selectable text. DOCX remains editable and may reflow with installed fonts. TXT preserves reading order without visual styling. All exports omit hidden and empty content.
 
+### ATS Safe export
+
+Turn on **ATS Safe** in Export to left-align body text and use plain hyphens in recognized date ranges such as 2024 – 2026. A centered name stays centered. TXT only needs the date change. The option affects this download and leaves your saved resume unchanged. If you see a warning about lookalike letters in KPI, review the original and select the separate replacement option only if the correction is appropriate.
+
+Choose **Check PDF text** to read the text extracted from the actual PDF. Retouch also checks each PDF before download. It compares the visible resume with extracted text in order, ignoring differences in whitespace length and line wrapping. If the check fails, review the warning before choosing **Download anyway**. This checks text fidelity, not spelling or how a particular hiring system will interpret the file. DOCX and TXT previews show the underlying resume text.
+
+The analyzer checks date separators and mixed alphabets on the device before the AI scan. These suggestions do not use AI credits or change the score. **Scan resume** still uses a scan when AI is available.
+
 All seven templates use a single reading column. Contact details are body text, and the Word export uses paragraphs and lists without layout tables or text boxes. Use familiar headings such as Experience, Education and Skills and follow the employer’s requested file format. Parsing varies by hiring system.
 
 | Template | Layout |

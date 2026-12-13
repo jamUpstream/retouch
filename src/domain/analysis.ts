@@ -1,4 +1,5 @@
 import type {Resume,Section} from './resume'
+import {atsFindings} from './ats'
 
 export type Finding={section:Section['type'];field:string;node?:string;advice:string;proposal?:string}
 export const findingTitle=(f:Finding)=>f.section===f.field?f.field:f.section+' · '+f.field
@@ -60,5 +61,7 @@ export function analyze(doc:Resume,job=''){
   const missing=keywords.filter(w=>!present.has(w))
   const scanRows=evidence.map(r=>({...r,text:(r.section+' · '+r.name+' — '+r.text)
     .replace(/\S+@\S+|https?:\/\/\S+|(?:\+?\d[\s().-]*){7,}/gi,'[removed]')}))
-  return {score,groups,findings,keywords,missing,scanRows,source:scanRows.map(r=>r.text).join('\n'),hasText:!!rows.length}
+  const checksForExport=atsFindings(doc)
+  findings.push(...checksForExport)
+  return {score,groups,findings,checksForExport,keywords,missing,scanRows,source:scanRows.map(r=>r.text).join('\n'),hasText:!!rows.length}
 }
