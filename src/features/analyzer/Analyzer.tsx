@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useMemo,useRef,useState} from 'react'
 import {BackLink} from '../../components/BackLink'
 import {useConfirm} from '../../components/ConfirmAction'
 import {toast} from '../../components/Toast'
@@ -7,7 +7,7 @@ import type {Resume} from '../../domain/resume'
 import {library,openResume,session} from '../../storage/account'
 import {storageMessage} from '../../storage/guest'
 import {ImportResume} from '../import/ImportResume'
-import {Scan} from './Scan'
+import {ScanResults,useScan} from './Scan'
 import '../../styles/workspace.css'
 import './analyzer.css'
 
@@ -23,7 +23,9 @@ export default function Analyzer(){
   const [problem,setProblem]=useState('')
   const [report,setReport]=useState<ReturnType<typeof analyze>>()
   const [previous,setPrevious]=useState<number>()
-  const [scanning,setScanning]=useState(false)
+  const review=useScan()
+  const draft=useMemo(()=>doc&&analyze(doc,job),[doc,job])
+  const reason=draft&&review.unavailable(draft)
   const results=useRef<HTMLDivElement>(null)
   const confirm=useConfirm()
   useEffect(()=>{
@@ -33,23 +35,24 @@ export default function Analyzer(){
       if(!live) return
       const choices=data.resumes.filter(r=>r.deletedAt===null)
       setSaved(choices)
-      if(requested && choices.some(r=>r.id===requested)) return select(requested,true)
+      if(requested && choices.some(r=>r.id===requested)) return select(requested)
       if(requested) setProblem('That resume is unavailable. Choose another resume below.')
       setBusy(false)
     }).catch(err=>{if(live){setProblem(storageMessage(err));setBusy(false)}})
     return ()=>{live=false}
   },[])
-  function check(item:Resume){
-    const analysis=analyze(item,job)
-    setReport(analysis)
+  function check(){
+    if(!doc||!draft||busy||review.busy) return
+    setReport(draft)
+    void review.scan(draft,job)
     setPrevious(undefined)
     try{
-      const last=sessionStorage.getItem(scoreKey(item.id))
+      const last=sessionStorage.getItem(scoreKey(doc.id))
       if(last!==null) setPrevious(Number(last))
-      sessionStorage.setItem(scoreKey(item.id),String(analysis.score))
+      sessionStorage.setItem(scoreKey(doc.id),String(draft.score))
     }catch{ /* Score history is optional. */ }
   }
-  async function select(id:string,auto=false){
+  async function select(id:string){
     setBusy(true)
     setProblem('')
     try{
@@ -58,7 +61,6 @@ export default function Analyzer(){
       setUpload(false)
       setDoc(item)
       setReport(undefined)
-      if(auto) check(item)
     }catch(err){setProblem(storageMessage(err))}
     finally{setBusy(false)}
   }
@@ -82,7 +84,7 @@ export default function Analyzer(){
       location.assign('/editor/'+doc.id+'?'+params)
     }catch(err){toast('error',storageMessage(err));setBusy(false)}
   }
-  const locked=busy||scanning
+  const locked=busy||review.busy
   return <main className="workspace analyzer">
     <header><BackLink href="/resumes">My resumes</BackLink><span>Retouch<span>.</span></span></header>
     <h1>Resume analyzer</h1>
@@ -108,8 +110,13 @@ export default function Analyzer(){
           <label>Job description (optional)
             <textarea rows={5} maxLength={4000} placeholder="Paste a job listing to compare keywords" value={job} onChange={e=>{setJob(e.target.value);setReport(undefined)}}/>
           </label>
-          {!report && <button className="primary" disabled={!doc} onClick={()=>doc&&check(doc)}>{busy?'Loading…':'Check my resume'}</button>}
-          <small>Unlimited basic checks. Your score is calculated on this device.</small>
+          {(!report||review.error) && draft && !reason && <>
+            <small>Scanning calculates your score on this device and sends resume text and any job description to a third-party AI service. Each attempt uses one AI scan.</small>
+            <details><summary>Review text before sending</summary><pre>{draft.source}{job.trim()?'\n\nJob description\n'+job:''}</pre></details>
+          </>}
+          {!report && reason && <small>{reason} This scan will run on your device only.</small>}
+          {(!report||(review.error&&!reason)||review.busy) && <button className="primary" disabled={!doc} onClick={check}>{busy?'Loading…':review.busy?'Scanning…':'Scan resume'}</button>}
+          <small>{review.allowance}</small>
         </fieldset>
       </section>
       <div className="analysis-results" ref={results} tabIndex={-1}>
@@ -117,9 +124,10 @@ export default function Analyzer(){
           <h2>What we check</h2>
           {[['Structure','Contact details and recognizable resume sections.'],['Writing','Repetitive language, long bullets and evidence of results.'],['Job fit','Terms from the job listing that appear in your resume.']].map(([title,detail])=>
             <div key={title}><strong>{title}</strong><p>{detail}</p></div>)}
-          <small>Optional AI feedback is available after your basic check.</small>
+          <small>One scan includes your score and AI feedback. Basic checks stay free and unlimited when AI is unavailable.</small>
         </section>:<>
           <section className="score-card">
+            {review.busy && <div className="ai-working" role="status"><div role="progressbar" aria-label="Scanning resume"/>Your score is ready. AI is reviewing your wording and experience…</div>}
             <div className="score-head">
               <div className="score-ring" style={{background:'conic-gradient(var(--primary) '+report.score+'%,var(--line) 0)'}}>
                 <div><strong>{report.score}</strong><span>/ 100</span></div>
@@ -133,6 +141,7 @@ export default function Analyzer(){
             <button className="primary" disabled={locked} onClick={()=>fix(report.findings[0])}>Fix now</button>
             <small>{upload?'Saves a new resume and opens it in the editor.':'Opens this resume in the editor.'} You choose the changes.</small>
           </section>
+          <ScanResults report={report} review={review} fix={fix}/>
           {job.trim() && <section><h2>Job keywords</h2>
             <p>{report.keywords.length? (report.keywords.length-report.missing.length)+' of '+report.keywords.length+' terms found in your resume.':'Add more detail to compare terms.'}</p>
             {!!report.missing.length && <><strong>Missing terms</strong><div className="keyword-list">{report.missing.map(word=><span key={word}>{word}</span>)}</div>
@@ -146,7 +155,6 @@ export default function Analyzer(){
               <button disabled={locked} onClick={()=>fix(f)}>Fix now</button>
             </div>)}
           </section>
-          <Scan key={doc.id} report={report} job={job} busy={scanning} setBusy={setScanning} fix={fix}/>
         </>}
       </div>
     </div>

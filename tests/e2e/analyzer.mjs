@@ -19,9 +19,13 @@ try{
   }
   const quota={personalRemaining:1,remaining:1,limit:1,siteRemaining:40,reset:Date.now()+3600000}
   let body
+  let calls=0,release
+  const pending=new Promise(resolve=>{release=resolve})
   await page.route('**/api/ai/usage?task=scan',route=>route.fulfill({json:quota}))
-  await page.route('**/api/ai',route=>{
+  await page.route('**/api/ai',async route=>{
+    calls++
     body=route.request().postDataJSON()
+    await pending
     const line=body.source.split('\n').findIndex(s=>s.includes('Built reports'))+1
     quota.personalRemaining=quota.remaining=0
     return route.fulfill({json:{...quota,issues:[{line,advice:'Explain who used the reports.'}]}})
@@ -32,11 +36,12 @@ try{
     buffer:Buffer.from('Ana Reyes\nDesigner\nana@example.com\nSummary\nDesigner with experience in retail.\nExperience\nDesigner, Example Co.\n2022 - Present\n- Built reports\nSkills\nWriting, design')})
   await click('Use this resume')
   await page.getByLabel('Job description').fill('Writing, design and Excel')
-  await click('Check my resume')
+  assert.equal(calls,0)
+  await click('Scan resume')
+  await page.getByRole('progressbar',{name:'Scanning resume'}).waitFor()
   await page.getByText('excel',{exact:true}).waitFor()
   await shot('desktop')
-  assert.equal(body,undefined)
-  await click('Run AI scan')
+  release()
   await page.getByText('Explain who used the reports.').waitFor()
   assert.equal(body.task,'scan')
   assert.doesNotMatch(body.source,/Ana Reyes|ana@example/)
@@ -48,11 +53,14 @@ try{
   const id=new URL(page.url()).pathname
   await bullet.fill('Built 10 reports for sales leads')
   await page.getByRole('link',{name:'Check again'}).click()
+  await page.getByText(/This scan will run on your device only/).waitFor()
+  await click('Scan resume')
   await page.getByText(/Previous score/).waitFor()
   await page.setViewportSize({width:390,height:844})
   await page.locator('.score-card').scrollIntoViewIfNeeded()
   await shot('mobile')
-  assert.ok(await page.getByRole('button',{name:'Run AI scan'}).isDisabled())
+  await page.getByRole('heading',{name:'Basic results'}).waitFor()
+  assert.equal(calls,1)
   await page.locator('.score-card button').click()
   await click('Preview')
   await page.locator('.document').waitFor()

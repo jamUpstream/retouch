@@ -3,11 +3,9 @@ import type {analyze,Finding} from '../../domain/analysis'
 import {session} from '../../storage/account'
 import {readUsage,type Usage} from '../ai/Usage'
 
-type Props={
-  report:ReturnType<typeof analyze>;job:string;busy:boolean;setBusy:(busy:boolean)=>void
-  fix:(finding:Finding)=>void
-}
-export function Scan({report,job,busy,setBusy,fix}:Props){
+type Report=ReturnType<typeof analyze>
+export function useScan(){
+  const [busy,setBusy]=useState(false)
   const [usage,setUsage]=useState<Usage>()
   const [now,setNow]=useState(Date.now)
   const [issues,setIssues]=useState<{line:number;advice:string}[]>()
@@ -30,8 +28,11 @@ export function Scan({report,job,busy,setBusy,fix}:Props){
     const timer=setTimeout(()=>readUsage(true).then(setUsage).catch(()=>setUsage(undefined)),Math.max(1000,usage.reset-Date.now()+500))
     return ()=>clearTimeout(timer)
   },[usage?.reset])
-  async function scan(){
+  async function scan(report:Report,job:string){
     if(pending.current) return
+    setIssues(undefined)
+    const reason=unavailable(report)
+    if(reason){setError(reason);return}
     const controller=new AbortController()
     pending.current=controller
     setBusy(true)
@@ -46,7 +47,7 @@ export function Scan({report,job,busy,setBusy,fix}:Props){
       if(!Array.isArray(result.issues)) throw Error()
       setIssues(result.issues)
     }catch{
-      if(!controller.signal.aborted) setError('Couldn’t complete the AI scan. Your basic results are still available.')
+      setError(controller.signal.aborted?'AI review canceled.':'Couldn’t complete the AI review.')
       void readUsage(true).then(setUsage).catch(()=>{})
     }finally{
       setBusy(false)
@@ -54,12 +55,24 @@ export function Scan({report,job,busy,setBusy,fix}:Props){
     }
   }
   const minutes=usage?Math.max(0,Math.ceil((usage.reset-now)/60000)):0
-  const reason=!report.source?'Add some experience, skills or a summary before scanning.':
-    report.source.length>8000?'AI scans support up to 8,000 characters. Basic checks cover the whole resume.':
-    usage?.siteRemaining===0?'The shared daily AI limit has been reached.':usage?.remaining===0?'Your daily AI scan limit has been reached.':''
+  function unavailable(report:Report){
+    if(!report.source) return 'Add experience, skills or a summary to include AI feedback.'
+    if(report.source.length>8000) return 'AI review supports up to 8,000 characters.'
+    if(usage?.siteRemaining===0) return 'The shared daily AI limit has been reached.'
+    if(usage?.remaining===0) return 'Your daily AI scan limit has been reached.'
+    return ''
+  }
+  const allowance=usage?usage.personalRemaining+' of '+usage.limit+' AI scans left · '+usage.siteRemaining+'/50 shared requests left · Resets in '+Math.floor(minutes/60)+'h '+minutes%60+'m':
+    '1 AI scan per guest network or 5 per account daily · 50 shared requests a day'
+  return {busy,scan,cancel:()=>pending.current?.abort(),issues,error,allowance,unavailable}
+}
+
+export function ScanResults({report,review,fix}:{report:Report;review:ReturnType<typeof useScan>;fix:(finding:Finding)=>void}){
+  const {issues,busy,error,cancel}=review
+  if(busy) return <button onClick={cancel}>Cancel AI review</button>
+  if(!issues) return <section role="status"><h2>Basic results</h2><p>{error} Your score and suggested edits are still available.</p></section>
   return <section>
     <h2>AI review</h2>
-    {issues?<>
       {!issues.length && <p>No additional suggestions. Double-check your facts and dates.</p>}
       {issues.map(({line,advice},i)=>{
         const row=report.scanRows[line-1]
@@ -68,16 +81,5 @@ export function Scan({report,job,busy,setBusy,fix}:Props){
           <button onClick={()=>fix({...row,advice})}>Fix now</button>
         </div>
       })}
-    </>:<>
-      <p>Get line-by-line feedback on clarity, grammar and relevance. Your score stays based on the same basic checks.</p>
-      <details><summary>Review text sent for analysis</summary><pre>{report.source}{job.trim()?'\n\nJob description\n'+job:''}</pre></details>
-      <small>Run AI scan sends the text above to a third-party AI service. Remove sensitive details first. Each attempt uses one scan.</small>
-      {busy?<div className="ai-working" role="status"><div role="progressbar" aria-label="Scanning resume"/>Reviewing your resume for suggested edits…</div>:
-        <button disabled={!!reason} onClick={scan}>Run AI scan</button>}
-      {busy && <button onClick={()=>pending.current?.abort()}>Cancel scan</button>}
-      {(reason||error) && <p role="status">{reason||error}</p>}
-    </>}
-    <small>{usage?usage.personalRemaining+' of '+usage.limit+' scans left · '+usage.siteRemaining+'/50 shared requests left · Resets in '+Math.floor(minutes/60)+'h '+minutes%60+'m':
-      '1 scan per guest network or 5 per account daily · 50 shared AI requests a day'}</small>
   </section>
 }

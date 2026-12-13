@@ -66,7 +66,7 @@ Open **Check my resume** on the landing page, **Resume analyzer** in My resumes 
 
 **Fix now** opens the same document for editing. Reviewed uploads are saved as new resumes only when you choose to edit them. Check again from the editor to compare scores in the same browser tab. No changes are applied automatically.
 
-**Run AI scan** is optional. Review the outgoing text first. Personal info sections and hidden lines are omitted, but personal details elsewhere may remain. Each attempt counts toward a daily scan allowance of 1 per guest network or 5 per signed-in account, separate from writing allowances. Both features share the same 50-request daily pool. All allowances reset at midnight UTC.
+**Scan resume** starts the local checks and AI review together. Review the outgoing text before scanning. Personal info sections and hidden lines are omitted, but personal details elsewhere may remain. Each AI attempt counts toward a daily scan allowance of 1 per guest network or 5 per signed-in account, separate from writing allowances. Both features share the same 50-request daily pool. All allowances reset at midnight UTC. When AI is unavailable, the same button runs basic checks.
 
 ## Optional AI suggestions
 

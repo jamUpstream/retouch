@@ -119,7 +119,7 @@ test('guest transfer survives a lost response and account edits persist across s
     expect(await page.locator('.card').count()).toBe(1)
     await page.goto(origin+'/analyze')
     await page.getByLabel('Saved resumes').selectOption({index:1})
-    await click('Check my resume')
+    await click('Scan resume')
     await page.locator('.score-card button').click()
     await name.waitFor()
     expect(await name.inputValue()).toBe('Lost acknowledgment')
