@@ -19,6 +19,10 @@ type Panel = 'rename' | 'folder' | 'move' | 'profile' | 'purge'
 export default function LibraryPage() {
   const confirm=useConfirm()
   const [data,setData] = useState<Library>()
+  const [importOnLoad]=useState(()=>new URLSearchParams(location.search).has('import'))
+  useEffect(()=>{
+    if(importOnLoad) history.replaceState(history.state,'','/resumes')
+  },[importOnLoad])
   const [folder,setFolder] = useState('all')
   const [query,setQuery] = useState('')
   const [selected,select] = useState('')
@@ -132,7 +136,7 @@ export default function LibraryPage() {
           'Sign in to move this browser’s resumes and Trash to your account.':'Saved on this device only.'}</p><GoogleOption/></div>}
         {migrationError && <div className="guest-note" role="alert"><p>{migrationError}</p>
           <button onClick={()=>location.reload()}>Retry transfer</button></div>}
-        <div className="tools"><ImportResume folder={data.folders.find(f=>f.id===folder)?.id}/><a className="text-link" href={createURL}>Start from a template</a></div>
+        <div className="tools"><ImportResume initiallyOpen={importOnLoad} folder={data.folders.find(f=>f.id===folder)?.id}/><a className="text-link" href={createURL}>Start from a template</a></div>
         <div className="lib-row">
           <h2>{folders.find(f => f.id === folder)?.name}</h2>
           <button onClick={() => open('folder')}>+ New folder</button>

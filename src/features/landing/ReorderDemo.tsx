@@ -26,9 +26,9 @@ export function ReorderDemo() {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   )
   return (
-    <section id="organize">
+    <div className="example-card reorder">
       <div>
-        <h2>Move things until it reads right</h2>
+        <h3>Move things until it reads right</h3>
         <p>Drag sections into the order that tells your story. Try it here.</p>
       </div>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={({ active, over }) => {
@@ -42,6 +42,6 @@ export function ReorderDemo() {
           </ol>
         </SortableContext>
       </DndContext>
-    </section>
+    </div>
   )
 }

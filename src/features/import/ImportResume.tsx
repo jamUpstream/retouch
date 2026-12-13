@@ -16,6 +16,7 @@ import './import.css'
 
 type Deletion={label:string; restore:(doc:Resume)=>void}
 type Props={
+  initiallyOpen?:boolean
   folder?:string|null
   template?:Resume['template']
   beforeSave?:()=>Promise<boolean>
@@ -46,7 +47,7 @@ function DropArea({choose}:{choose:(file:File)=>void}) {
 }
 
 export function ImportResume(props:Props) {
-  const [open,setOpen]=useState(false)
+  const [open,setOpen]=useState(!!props.initiallyOpen)
   const [file,setFile]=useState<File>()
   function begin(next?:File) {setFile(next);setOpen(true)}
   return <>

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { ReorderDemo } from './ReorderDemo'
-import { templates } from '../../domain/templates'
 import { TemplateCarousel } from './TemplateCarousel'
 import './landing.css'
 
@@ -8,7 +7,6 @@ function SectionLinks() {
   return <>
     <a href="#organize">Features</a>
     <a href="#ai">AI help</a>
-    <a href="#files">Import and export</a>
     <a href="#templates">Templates</a>
   </>
 }
@@ -71,50 +69,80 @@ function Footer() {
       <p>Your experience, retouched.</p>
     </div>
     <nav aria-label="Explore Retouch">
-      <h3>Explore</h3>
       <SectionLinks/>
       <a href="/settings?from=/">Settings</a>
-    </nav>
-    <nav aria-label="Resume templates">
-      <h3>Templates</h3>
-      {templates.map(name => <a key={name} href={'/start?template=' + name}>{name}</a>)}
     </nav>
     <small>© {new Date().getFullYear()} Retouch</small>
   </footer>
 }
 
 function ExperienceDemo() {
-  const [revised, setRevised] = useState(false)
-  return (
-    <div className="panel sample">
-      <div className="paper">
-        <label className="demo-name">
-          <input aria-label="Name" defaultValue="Mara Santos" placeholder="Full name" />
-          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
-            <path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/>
-          </svg>
-        </label>
-        <input aria-label="Job title" defaultValue="Marketing Associate" placeholder="Job title" />
-        <hr />
-        <small>Experience</small>
-        <div aria-live="polite" className={revised ? 'bullet revised' : 'bullet'}>
-          {revised ? 'Produced weekly posts and reports.'
-                   : 'I wrote posts and reports every week.'}
+  const [stage,setStage]=useState<'idle'|'review'|'accepted'>('idle')
+  const original='I wrote posts and reports every week.'
+  const suggestion='Wrote posts and prepared reports on a weekly schedule.'
+  return <div className="paper">
+    <input aria-label="Name" defaultValue="Mara Santos" placeholder="Full name"/>
+    <textarea aria-label="Job title" rows={1} defaultValue="Marketing Associate · Manila, Philippines" placeholder="Job title"/>
+    <hr/>
+    <small>Experience</small>
+    <div><strong>Marketing Associate, Kapehan Co.</strong> · 2023 – Present</div>
+    <div className="example-line">Planned campaigns for six café openings across Metro Manila.</div>
+    <div aria-live="polite" className={'bullet '+stage}>
+      {stage==='review' && <s>{original}</s>}
+      <div className="example-line">{stage==='idle'?original:suggestion}</div>
+      {stage==='review'?<>
+        <div>How many posts did you write each week, and who read the reports?</div>
+        <div className="actions">
+          <button className="primary" onClick={()=>setStage('accepted')}>Accept</button>
+          <button onClick={()=>setStage('idle')}>Reject</button>
         </div>
-        <button onClick={() => setRevised(!revised)}>{revised ? 'Undo' : 'Retouch this line'}</button>
-      </div>
+      </>:stage==='idle'?<button onClick={()=>setStage('review')}>Retouch this line</button>:
+        <button onClick={()=>setStage('idle')}>Undo</button>}
     </div>
-  )
+  </div>
 }
 
-function Features({ id, title, items }: { id?: string, title: string, items: [string, string][] }) {
-  return <section id={id} className="features">
-    <h2>{title}</h2>
-    <div>{items.map(([name, description]) =>
-      <div key={name}><h3>{name}</h3><p>{description}</p></div>
-    )}</div>
-      {id==='ai' && <p className="ai-limits"><strong>Free AI requests</strong> · 3 per guest network or 10 per signed-in account each day.
-        {' '}Everyone shares a daily total of 50. Once it runs out, AI pauses until midnight UTC. You can still edit and export.</p>}
+function Features(){
+  return <section id="organize" className="features">
+    <h2>Everything between a rough note and a sent application</h2>
+    <div className="examples">
+      <ReorderDemo/>
+      <div className="example-card">
+        <h3>Match the job post</h3>
+        <p>Paste a description and see which keywords are missing.</p>
+        <div className="keywords">
+          <span>✓ copywriting</span><span>✓ email marketing</span>
+          <span>+ SEO · missing</span><span>+ budgeting · missing</span>
+        </div>
+      </div>
+      <div className="example-card">
+        <h3>Talk it out</h3>
+        <p>Describe a job casually and get clear bullet points back.</p>
+        <div className="quote">“I answered customer emails and fixed order mixups.”</div>
+        <div className="answer">• Answered customer emails<br/>• Resolved order errors</div>
+      </div>
+    </div>
+    <div className="trio">
+      <div><h3>My resumes</h3><p>Keep a copy for each job, search them and sort them into folders.</p></div>
+      <div><h3>Guided start</h3><p>Answer a few short questions, one screen at a time.</p></div>
+      <div><h3>Account optional</h3><p>Start as a guest. Sign in with Google to sync across devices.</p></div>
+    </div>
+  </section>
+}
+
+function AiHelp(){
+  return <section id="ai" className="features">
+    <h2>Help that asks, <em>not invents.</em></h2>
+    <div className="trio">
+      <div><h3>You say it</h3><p>Start with plain words about what you did.</p></div>
+      <div><h3>It asks</h3><p>Missing a number or a detail? Retouch can ask you to fill in the gaps.</p></div>
+      <div><h3>You decide</h3><p>Review each suggestion and accept, edit or reject it.</p></div>
+    </div>
+    <aside className="ai-limits">
+      <span><b>3</b>a day per guest network</span>
+      <span><b>10</b>a day signed in</span>
+      <p><strong>Free AI requests.</strong> Everyone shares a daily total of 50. Once it runs out, AI pauses until midnight UTC. You can still edit and export.</p>
+    </aside>
   </section>
 }
 
@@ -130,7 +158,7 @@ function Landing() {
         if (entry.boundingClientRect.top > 0) entry.target.classList.add('entered')
       }
     })
-    const targets = 'main h2, #organize p, .features > div > div, #files p, .gallery, .closing a, footer > *'
+    const targets = 'main h2, .examples > div, .trio > div, .ai-limits, #files p, .gallery, .closing a, footer > *'
     document.querySelectorAll(targets).forEach(item => {
       item.classList.add('pending-reveal')
       observer.observe(item)
@@ -141,26 +169,20 @@ function Landing() {
     <section className="hero">
       <div className="pitch">
         <h1>Your experience, <em>retouched.</em></h1>
-        <p>Turn your experience into a clear, polished resume with AI.</p>
-        {buildLink}
-        <p>No account needed.</p>
+        <p>Write it the way you’d say it. Retouch helps you turn it into a clear, polished resume, and you approve every change.</p>
+        <div className="actions">{buildLink}<a href="/resumes?import=1">Import my old one</a></div>
+        <p>No account needed. PDF, DOCX and TXT.</p>
       </div>
-      <ExperienceDemo />
+      <ExperienceDemo/>
     </section>
-    <ReorderDemo />
-    <Features title="One home for every version" items={[
-      ['My resumes', 'Keep a copy for each job, search them and sort them into folders.'],
-      ['Guided start', 'Answer a few short questions, one screen at a time.'],
-      ['Account optional', 'Start as a guest. Add Google sign-in when you want to sync.']
-    ]} />
-    <Features id="ai" title="Help that asks, not invents" items={[
-      ['Talk it out', 'Describe a job casually and get clear bullet points back.'],
-      ['Match the job post', 'Paste a description and see which keywords are missing.'],
-      ['You decide', 'Every change is a suggestion you accept, edit or reject.']
-    ]} />
+    <Features/>
+    <AiHelp/>
     <section id="files">
-      <h2>Bring the old one. Take the new one.</h2>
-      <p>Import a PDF, DOCX or TXT and review what we read before anything is saved. Export to the same three formats, with selectable text that applicant tracking systems can read.</p>
+      <h2>Bring the old one.<br/>Take the new one.</h2>
+      <div>
+        <div className="formats"><span>PDF</span><span>DOCX</span><span>TXT</span></div>
+        <p>Import a file and review what we read before anything is saved. Export to the same three formats, with selectable text that applicant tracking systems can read.</p>
+      </div>
     </section>
     <TemplateCarousel/>
     <section className="closing">
