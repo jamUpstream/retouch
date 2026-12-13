@@ -1,9 +1,46 @@
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useRef,useState,type Ref} from 'react'
 import type {analyze} from '../../domain/analysis'
 import {session} from '../../storage/account'
 import {readUsage,type Usage} from '../ai/Usage'
 
 type Report=ReturnType<typeof analyze>
+
+export function ScanProgress({report,job,cancel,heading}:{
+  report:Report;job:string;cancel:()=>void;heading:Ref<HTMLHeadingElement>
+}){
+  const [index,setIndex]=useState(0)
+  const sections=new Set(report.scanRows.map(row=>row.section))
+  // These describe the review topics. The API returns one result, not progress events.
+  const topics=[
+    sections.has('Summary') && 'Checking your summary…',
+    sections.has('Experience') && 'Reviewing your work experience…',
+    sections.has('Projects') && 'Reading your project descriptions…',
+    sections.has('Skills') && 'Checking your skills…',
+    job.trim() && 'Comparing your resume with the job description…',
+    'Checking for clear, specific wording…',
+    'Looking for ways to strengthen your resume…',
+    'Still waiting for the AI review to finish…'
+  ].filter(Boolean)
+  useEffect(()=>{
+    if(index>=topics.length-1) return
+    const timer=setTimeout(()=>setIndex(i=>i+1),2400)
+    return ()=>clearTimeout(timer)
+  },[index,topics.length])
+  return <section className="scan-progress">
+    <div className="scan-art" aria-hidden="true">
+      <svg viewBox="0 0 112 138" fill="none">
+        <rect x="1" y="1" width="110" height="136" rx="9" fill="var(--bg)" stroke="var(--line)" strokeWidth="2"/>
+        <path d="M19 23h44M19 57h29M19 98h29" stroke="var(--violet)" strokeWidth="5" strokeLinecap="round"/>
+        <path d="M19 34h63M19 69h74M19 79h55M19 110h74M19 120h48" stroke="var(--muted)" strokeOpacity=".35" strokeWidth="4" strokeLinecap="round"/>
+      </svg>
+    </div>
+    <h1 ref={heading} tabIndex={-1}>Scanning your resume</h1>
+    <div className="scan-track" role="progressbar" aria-label="Scanning resume"/>
+    <p role="status" aria-atomic="true"><span key={index}>{topics[index]}</span></p>
+    <small>Your score and suggestions will appear together when the AI review finishes.</small>
+    <button onClick={cancel}>Cancel AI review</button>
+  </section>
+}
 export function useScan(){
   const [busy,setBusy]=useState(false)
   const [usage,setUsage]=useState<Usage>()

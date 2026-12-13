@@ -7,7 +7,7 @@ import type {Resume} from '../../domain/resume'
 import {library,openResume,session} from '../../storage/account'
 import {storageMessage} from '../../storage/guest'
 import {ImportResume} from '../import/ImportResume'
-import {useScan} from './Scan'
+import {ScanProgress,useScan} from './Scan'
 import {locate,saveFixes} from './fixes'
 import '../../styles/workspace.css'
 import './analyzer.css'
@@ -71,7 +71,7 @@ export default function Analyzer(){
   useEffect(()=>{
     window.scrollTo(0,0)
     heading.current?.focus({preventScroll:true})
-  },[step])
+  },[step,review.busy])
   const ai:Finding[]=(review.issues??[]).flatMap(issue=>{
     const row=report?.scanRows[issue.line-1]
     return row?[{section:row.section,field:row.name,node:row.node,advice:issue.advice,proposal:issue.proposal}]:[]
@@ -93,17 +93,17 @@ export default function Analyzer(){
     }catch(err){toast('error',storageMessage(err));setBusy(false)}
   }
   const locked=busy||review.busy
-  const title=step===1?'Choose your resume':step===2?'Match a job description':review.busy?'Scanning your resume…':'Your resume report'
+  const title=step===1?'Choose your resume':step===2?'Match a job description':'Your resume report'
   return <main className="workspace analyzer">
     <header><BackLink href="/resumes">My resumes</BackLink><span>Retouch<span>.</span></span></header>
-    <div className={'analysis-stage stage-'+step}>
+    {review.busy && report?<ScanProgress report={report} job={job} cancel={review.cancel} heading={heading}/>:<div className={'analysis-stage stage-'+step}>
       <div className="analysis-steps">
         <span>Resume analyzer · {step} of 3</span><progress aria-label="Analysis steps" value={step} max={3}/>
       </div>
       <h1 ref={heading} tabIndex={-1}>{title}</h1>
       {step===1?<p>Choose a saved resume or upload one to review its content and structure.</p>:
         step===2?<p>Paste a listing for a keyword comparison, or leave it blank to scan your resume on its own.</p>:
-        <p>{review.busy?'Checking the wording of your resume.':findings.length?findings.length+' suggested '+(findings.length===1?'edit':'edits')+' · Review each change before it goes on your resume.':'All basic checks passed. Review your details before sending.'}</p>}
+        <p>{findings.length?findings.length+' suggested '+(findings.length===1?'edit':'edits')+' · Review each change before it goes on your resume.':'All basic checks passed. Review your details before sending.'}</p>}
       {step!==3?<section className="analysis-input" key={step}>
         {problem && <p role="alert">{problem}</p>}
         <fieldset disabled={locked}>
@@ -151,10 +151,6 @@ export default function Analyzer(){
           </>}
         </fieldset>
       </section>:report&&doc&&<>
-        {review.busy && <div className="scan-progress">
-          <div className="ai-working" role="status"><div role="progressbar" aria-label="Scanning resume"/>Your score is ready. AI is reviewing your wording and experience…</div>
-          <button onClick={review.cancel}>Cancel AI review</button>
-        </div>}
         <div className="analysis-results">
           <section className="score-card">
             <div className="score-head">
@@ -194,6 +190,6 @@ export default function Analyzer(){
         </div>
         <div className="analysis-actions"><button disabled={locked} onClick={()=>{setReport(undefined);setStep(2)}}>Back</button><small>{review.allowance}</small></div>
       </>}
-    </div>
+    </div>}
   </main>
 }
