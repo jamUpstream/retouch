@@ -109,6 +109,13 @@ test('guest transfer survives a lost response and account edits persist across s
     await click('Continue with Google')
     await page.locator('.profile-trigger').getByText('Test Writer').waitFor()
     expect(await page.locator('.card').count()).toBe(1)
+    await page.goto(origin+'/start?template=Classic')
+    await page.getByText('Welcome back, Test Writer').waitFor()
+    await click('Skip')
+    await page.locator('.document.Classic').waitFor()
+    expect(await name.inputValue()).toBe('')
+    await page.reload()
+    await page.locator('.document.Classic').waitFor()
   } finally {
     vi.unstubAllGlobals()
     await browser.close()

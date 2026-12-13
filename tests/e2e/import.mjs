@@ -138,7 +138,7 @@ try {
   assert.equal(await page.locator('.card').count(),2)
   await page.setViewportSize({width:390,height:844})
   await page.goto(base+'start')
-  await click('Continue without an account')
+  await page.getByLabel('Target job').waitFor()
   await click('Next')
   await click('Next')
   await click('Import my old resume')

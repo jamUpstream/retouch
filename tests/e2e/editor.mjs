@@ -369,7 +369,7 @@ try {
   await btn('Edit').tap()
   assert.equal(await side.locator('.block-reveal').evaluate(el=>getComputedStyle(el).animationName),'none')
   await page.goto(server.resolvedUrls.local[0]+'start')
-  await click('Continue without an account')
+  await page.getByLabel('Target job').waitFor()
   for(let i=0;i<3;i++) await click('Next')
   assert.equal(await btn('Centre').getAttribute('aria-pressed'),'true')
   assert.deepEqual(errors,[])

@@ -15,7 +15,7 @@ The site uses Cloudflare Direct Upload. A plain Git push updates the repository 
 Install dependencies with `npm ci`, then run `npm run dev`. Open the URL printed by Vite.
 
 - `/` opens the landing page.
-- `/start` opens guided setup. Continue without an account, or use Skip to reach the library.
+- `/start` opens guided setup. Returning guests and signed-in users go straight to the target role. Skip opens a new blank resume in the selected folder and layout. My resumes returns to the library.
 - `/resumes` opens My resumes. Use the card options to rename, copy, reorder, move, trash or restore.
 - `/settings` controls theme, interface size (Standard, Comfortable or Large), reduced motion, the default template and starting preview zoom. Standard uses the original compact spacing. Settings are stored per browser. Interface size changes the app’s text and spacing independently of resume styling and print dimensions.
 - `/editor/:id` opens the live editor. Trashed resumes remain read-only until restored. In Trash, open the resume’s three-dot menu to restore it or choose **Delete permanently**. Confirming permanent deletion removes that resume from this browser and cannot be undone.

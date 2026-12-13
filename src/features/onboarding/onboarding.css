@@ -1,43 +1,81 @@
-.setup { padding: clamp(14px,2.2vw,32px); display: flex; flex-direction: column }
-.setup header { width:min(100%,1296px); margin-inline:auto }
-.setup header, .steps { display: flex; gap: 14px; align-items: center; justify-content: space-between }
-.setup .brand { margin-right: auto; font-size: 24px }
-.setup progress, .setup form { width: min(100%,var(--setup-width)); margin: 0 auto }
-.setup progress { appearance: none; border: none; background: var(--soft); height: 6px; border-radius: 4px; overflow: hidden; margin-top: 14px; accent-color: var(--primary) }
-.setup progress::-webkit-progress-bar { background: var(--soft) }
-.setup progress::-webkit-progress-value { background: var(--primary); border-radius: 4px }
-.setup form { display: flex; flex-direction: column; flex: 1 }
-.setup main { margin: auto 0; display: grid; grid-template-columns:minmax(0,1fr); gap: calc(clamp(22px,3vh,29px) + var(--ui-space)); text-align: center; padding: clamp(32px,5.4vh,65px) 0 }
-.workspace.setup h1 { font-size: calc(clamp(33px,4.5vw,52px) + 2 * var(--ui-step)); outline: none; text-wrap:balance }
-.setup p { font-size: calc(clamp(16px,1.3vw,18px) + var(--ui-step)); text-wrap:pretty }
-.setup .google-option button { width: 100%; min-height: 52px }
-.setup .text-link { justify-self: center }
-.setup .examples { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center }
-.setup .choices { display: grid; gap: calc(16px + var(--ui-space)) }
-.choices button, .looks button { min-height: 50px; border-radius: 14px; font-weight: 600 }
-.looks { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(10px,1.6vw,24px) }
-.looks button { flex-direction: column; gap: 14px; padding: 14px 8px; -webkit-tap-highlight-color:transparent }
-.looks .thumbnail { width:min(100%,126px) }
-@media(max-width:460px) {
-  .looks { grid-template-columns:repeat(2,minmax(0,1fr)) }
-  .looks .thumbnail { width:min(100%,98px) }
+﻿.setup { padding:0 clamp(20px,5vw,76px); display:flex; flex-direction:column }
+.setup header, .steps, .setup-progress { display:flex; gap:18px; align-items:center; justify-content:space-between }
+.setup header { width:min(100%,1296px); margin-inline:auto; padding:18px 0; border-bottom:1px solid var(--line) }
+.setup .brand { margin-right:auto; font-size:27px }
+.setup-library { color:var(--muted); font-weight:500 }
+.setup-library:hover { color:var(--violet) }
+.setup .skip { color:var(--violet); font-weight:600; padding-inline:21px }
+.setup > form { width:min(100%,560px); margin:auto; padding:clamp(36px,7vh,92px) 0 }
+.setup > .layout-step { width:min(100%,816px) }
+.setup > .welcome-step { width:min(100%,440px); text-align:center }
+.setup main { display:grid; grid-template-columns:minmax(0,1fr); gap:calc(26px + var(--ui-space)) }
+.setup-progress { font-size:max(12px,calc(14px + var(--ui-step))); font-weight:600; color:var(--violet); white-space:nowrap }
+.setup progress { flex:1; min-width:0; appearance:none; border:0; background:var(--soft); height:5px; border-radius:4px; overflow:hidden; accent-color:var(--primary) }
+.setup progress::-webkit-progress-bar { background:var(--soft) }
+.setup progress::-webkit-progress-value { background:var(--primary); border-radius:4px }
+.setup-intro { margin-block:8px }
+.setup-intro strong { display:block; color:var(--violet); font-weight:600; margin-bottom:14px }
+.workspace.setup h1 { font-size:calc(clamp(36px,4vw,48px) + 2 * var(--ui-step)); outline:none; text-wrap:balance; letter-spacing:-.035em }
+.setup-intro p { margin-top:12px; font-size:calc(17px + var(--ui-step)); text-wrap:pretty }
+.welcome-paper {
+  position:relative; margin:10px auto 18px; width:84px; height:105px; padding:19px 13px;
+  background:#fefeff; border:1px solid #e6e0f6; border-radius:7px; transform:rotate(6deg);
+  box-shadow:0 10px 24px #27155421;
 }
-.steps { padding: 16px 0 max(8px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line) }
-.steps .primary { min-height: 46px }
-@media(min-width:721px) {
-  .setup .brand { font-size:27px }
-  .setup progress { margin-top:24px }
-  .setup .examples { gap:14px }
-  .setup .choices button { min-height:calc(62px + var(--ui-space)) }
-  .setup .looks button { padding:16px 12px; gap:16px }
-  .setup input { min-height:52px; padding-inline:20px }
-  .setup textarea { min-height:152px; padding:18px 20px }
-  .setup .google-option button, .setup .primary { min-height:50px; border-radius:30px }
-  .setup .steps { padding-top:24px }
-  .steps button { min-width:124px }
+.welcome-step main { position:relative; isolation:isolate }
+.welcome-step main::before {
+  content:''; position:absolute; z-index:-1; left:50%; top:10px; width:84px; height:105px; border-radius:7px;
+  background:var(--primary); transform:translateX(-62%) rotate(-10deg);
+}
+.welcome-paper i { display:block; height:4px; background:#dfd9ed; margin-bottom:6px; border-radius:3px }
+.welcome-paper i:first-child { background:#352557; width:72%; height:7px; margin-bottom:14px }
+.welcome-paper i:nth-child(2) { width:45%; background:var(--primary) }
+.welcome-paper i:last-child { width:68% }
+.setup .google-option button, .setup .primary { width:100%; min-height:50px; font-weight:600 }
+.welcome-step .setup-intro + .google-option button { background:var(--primary); color:white }
+.welcome-step small { text-wrap:balance }
+.setup .examples { display:flex; flex-wrap:wrap; gap:8px }
+.setup .examples button { padding-inline:13px }
+.setup input[aria-label="Target job"] { min-height:54px; font-size:16px; padding-inline:18px; border-radius:14px }
+.setup textarea { min-height:132px; padding:16px }
+.setup .choices { display:grid; gap:12px }
+.choices button, .looks button { border-radius:15px; font-weight:600; -webkit-tap-highlight-color:transparent }
+.choices button { gap:16px; justify-content:start; padding:16px 20px; text-align:left; font-size:calc(17px + var(--ui-step)) }
+.choices svg { flex:none; color:var(--violet) }
+.choices small { display:block; font-weight:400; margin-top:4px }
+.choices i { margin-left:auto; width:18px; height:18px; border-radius:50%; border:1px solid var(--muted); flex:none }
+.choices [aria-pressed=true] i { border:5px solid var(--primary); background:var(--bg) }
+.looks { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px }
+.looks button { flex-direction:column; gap:12px; padding:14px 8px; background:var(--soft); border:2px solid transparent }
+.looks .thumbnail { width:min(100%,116px) }
+.setup-review { padding:4px 20px; margin:0; background:var(--soft); border-radius:16px }
+.setup-review div { display:flex; justify-content:space-between; gap:18px; padding:17px 0 }
+.setup-review div + div { border-top:1px solid var(--line) }
+.setup-review dt { color:var(--muted); flex:none }
+.setup-review dd { font-weight:600; margin:0; text-align:right }
+.steps { position:sticky; bottom:0; margin-top:30px; padding:18px 0 max(12px,env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--bg) }
+.setup .steps button { min-width:114px; min-height:46px; width:auto }
+@media(max-width:640px) {
+  .setup header { padding:10px 0; gap:10px }
+  .setup .brand { font-size:23px }
+  .setup .skip { padding-inline:14px }
+  .setup > form { padding:32px 0 12px }
+  .setup > .welcome-step { padding-bottom:48px }
+  .looks { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+  .looks .thumbnail { width:min(100%,94px) }
+  .choices button { padding:14px; gap:12px }
+  .steps { gap:10px; padding-top:12px }
+  .setup .steps button { min-width:84px }
+  .setup .steps .primary { padding-inline:18px }
+}
+@media(max-width:370px) {
+  .setup header { gap:4px }
+  .setup header .settings-link { min-width:36px }
+  .setup .brand { font-size:21px }
+  .setup .skip { padding-inline:10px }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .setup main { animation: enter-step 200ms var(--ease) }
-  .setup progress::-webkit-progress-value { transition: width 200ms var(--ease) }
-  @keyframes enter-step { from { opacity: .4; transform: translateY(6px) } }
+  .setup main { animation:enter-step 190ms var(--ease) }
+  .setup progress::-webkit-progress-value { transition:width 190ms var(--ease) }
+  @keyframes enter-step { from { opacity:.4; transform:translateY(6px) } }
 }

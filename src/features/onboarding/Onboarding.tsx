@@ -8,19 +8,42 @@ import { preferences } from '../../storage/preferences'
 import { GoogleOption } from '../../components/GuestControls'
 import { createResume, levels, type Resume } from '../../domain/resume'
 import { layouts, selectedTemplate, templates } from '../../domain/templates'
-import { storageMessage } from '../../storage/guest'
-import { library,session,authResult } from '../../storage/account'
+import { Skeleton } from '../../components/Skeleton'
+import { useConfirm } from '../../components/ConfirmAction'
+import { localTransaction,storageMessage } from '../../storage/guest'
+import { library,session,authResult,profileName } from '../../storage/account'
 import '../../styles/workspace.css'
 import './onboarding.css'
 
-const titles = ['Save your work, your way', 'What job are you going for?', 'Where are you right now?',
-  'How do you want to start?', 'Pick a look', 'Your page is ready']
-const hints = ['Signing in is optional. You can use Retouch without an account.',
-  'Choose an example or enter a job title.', 'This changes which sections come first.',
-  'Choose a starting point for your resume.', 'Each layout keeps your text in a single reading column.']
+const titles = ['Build your first resume','What role are you aiming for?','Where are you in your career?',
+  'How would you like to start?','Choose a layout','Ready to edit']
+const hints = ['Sign in to work across devices, or save in this browser.',
+  'Enter a job title or choose an example. You can change it later.', 'We’ll put your most relevant sections first.',
+  'You can edit every line on the page.', 'All layouts use a single reading column. You can switch anytime.']
 const starts = ['Import my old resume','Talk it out','Start blank']
+const descriptions = [
+  ['Lead with education and skills.','Put your work experience first.','Highlight skills that transfer to your next role.'],
+  ['Review a PDF, DOCX or TXT file.','Describe your last job in your own words.','Fill in the sections yourself.']
+]
+const icons=[
+  ['M2 9l10-5 10 5-10 5zM6 11v6q6 4 12 0v-6M22 9v6','M3 7h18v13H3zM8 7V4h8v3M3 11q9 5 18 0M12 12v3','M3 18h4c6 0 4-12 10-12h4m-3-3 3 3-3 3M3 6h4l2 2m6 8 2 2h4m-3-3 3 3-3 3'],
+  ['M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6','M4 4h16v13H9l-5 4zM8 9h8M8 13h5','M5 3h10l4 4v14H5zM14 3v5h5']
+]
+const params=new URLSearchParams(location.search)
+const signIn=params.get('intent')==='signin'
 
 export default function Onboarding() {
+  const [returning,setReturning]=useState<boolean|undefined>(session.user?true:signIn||authResult?false:undefined)
+  useEffect(()=>{
+    if(returning!==undefined) return
+    localTransaction(async store=>Boolean((await store.get('library'))?.resumes?.length))
+      .then(setReturning).catch(()=>setReturning(false))
+  },[returning])
+  return returning===undefined?<Skeleton/>:<Setup returning={returning}/>
+}
+
+function Setup({returning}:{returning:boolean}) {
+  const confirm=useConfirm()
   const [draft]=useState(()=>{
     if(!authResult) return
     try {return JSON.parse(sessionStorage.getItem('retouch.setup')??'null') as {
@@ -28,7 +51,7 @@ export default function Onboarding() {
     }|null} catch {return}
   })
   useEffect(()=>{if(draft) sessionStorage.removeItem('retouch.setup')},[draft])
-  const [step, go] = useState(session.user?1:0)
+  const [step, go] = useState(returning?1:0)
   const [target, setTarget] = useState(draft?.target??'')
   const [level, setLevel] = useState<Resume['level']>(draft?.level??null)
   const [start, setStart] = useState(draft?.start??'')
@@ -39,18 +62,21 @@ export default function Onboarding() {
   const imported=start==='Import my old resume'?reviewed:undefined
   const heading = useRef<HTMLHeadingElement>(null)
   const ready = step === 5
+  const title=signIn && !step?'Welcome back':titles[step]
+  const options=step===2?levels:starts
+  const name=profileName()
   useEffect(() => {
-    document.title = titles[step] + ' · Retouch'
+    document.title = title + ' · Retouch'
     heading.current?.focus({ preventScroll: true })
     window.scrollTo(0,0)
-  }, [step])
-  async function next() {
+  }, [step,title])
+  async function create(blank=false) {
     if (saving) return
-    if (!ready) { go(step + 1); return }
     setSaving(true)
     try {
-      const folder = new URLSearchParams(location.search).get('folder')
-      const resume = imported ? {...imported,target:target.trim(),level,template,folder,updatedAt:Date.now()} :
+      const folder=params.get('folder')
+      const resume = blank ? createResume({target:'',level:null,template,talk:''},folder) :
+        imported ? {...imported,target:target.trim(),level,template,folder,updatedAt:Date.now()} :
         createResume({target,level,template,talk: start === 'Talk it out' ? talk : ''}, folder)
       await library({type:'create',resume})
       openCreatedResume(resume.id,'create')
@@ -59,23 +85,43 @@ export default function Onboarding() {
       toast('error',storageMessage(err))
     }
   }
+  function skip(){
+    if(reviewed || talk.trim()) return confirm({
+      title:'Open a blank resume?',description:'Your import or notes from this setup will be discarded. Your saved resumes won’t change.',
+      action:'Open blank resume',onConfirm:()=>void create(true)
+    })
+    void create(true)
+  }
   const disabled = step === 3 && ((start === 'Import my old resume' && !reviewed) || (start === 'Talk it out' && !talk.trim()))
   return <div className="workspace setup">
     <header>
       <a className="brand" href="/">Retouch<span>.</span></a>
+      <a className="setup-library" href="/resumes">My resumes</a>
       {step===0 && <SettingsLink/>}
-      <a href="/resumes">Skip</a>
+      <button type="button" className="skip" disabled={saving} title="Open a blank resume" onClick={skip}>Skip</button>
     </header>
-    <progress max={5} value={ready ? 5 : step + .25} aria-label="Setup progress"/>
-    <form onSubmit={e => {e.preventDefault(); if(!disabled) void next()}}>
+    <form className={step===4?'layout-step':step===0?'welcome-step':''} onSubmit={e => {
+      e.preventDefault()
+      if(disabled || saving) return
+      if(ready) void create()
+      else go(step+1)
+    }}>
       <main key={step}>
-        <h1 tabIndex={-1} ref={heading}>{titles[step]}</h1>
-        <p>{ready ? [imported?.title || target.trim() || 'Untitled resume', level, template + ' layout'].filter(Boolean).join(' · ') : hints[step]}</p>
+        {step===0?<div className="welcome-paper" aria-hidden="true"><i/><i/><i/><i/><i/></div>:
+          <div className="setup-progress">
+            <span>Step {step} of 5</span>
+            <progress max={5} value={step} aria-label="Setup progress"/>
+          </div>}
+        <div className="setup-intro">
+          {returning && step===1 && <strong>{name==='Guest'?'Welcome back':'Welcome back, '+name}</strong>}
+          <h1 tabIndex={-1} ref={heading}>{title}</h1>
+          {!ready && <p>{!step && signIn?'Sign in with Google to open your saved resumes.':hints[step]}</p>}
+        </div>
         {step === 0 && <>
+          {!signIn && <button className="primary">Continue without an account</button>}
           <GoogleOption before={()=>sessionStorage.setItem('retouch.setup',JSON.stringify({target,level,start,talk,template,reviewed}))}/>
-          <button className="primary">Continue without an account</button>
+          {signIn && <button>Continue without an account</button>}
           <small>{session.google?'Guests save on this device. Signing in moves this browser’s resumes and Trash to your account.':'Guest resumes stay in this browser on this device.'}</small>
-          <a className="text-link" href="/resumes">My resumes</a>
         </>}
         {step === 1 && <>
           <input aria-label="Target job" maxLength={100} placeholder="e.g. Social media manager"
@@ -83,15 +129,18 @@ export default function Onboarding() {
           <div className="examples">{['Marketing associate','Virtual assistant','Software developer'].map(job =>
             <button type="button" key={job} aria-pressed={target === job} onClick={() => setTarget(job)}>{job}</button>)}</div>
         </>}
-        {step === 2 && <div className="choices">{levels.map(option =>
-          <button key={option} type="button" aria-pressed={level === option} onClick={() => setLevel(option)}>{option}</button>)}</div>}
+        {(step===2 || step===3) && <div className="choices">{options.map((option,i)=>
+          <button key={option} aria-label={option} type="button" aria-pressed={(step===2?level:start)===option}
+            onClick={()=>step===2?setLevel(levels[i]!):setStart(option)}>
+            <svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={icons[step-2]![i]}/></svg>
+            <span>{option}<small>{descriptions[step-2]![i]}</small></span>
+            <i aria-hidden="true"/>
+          </button>)}</div>}
         {step === 3 && <>
-          <div className="choices">{starts.map(option =>
-            <button key={option} type="button" aria-pressed={start === option} onClick={() => setStart(option)}>{option}</button>)}</div>
           {start === 'Talk it out' && <>
             <textarea maxLength={20000} aria-label="Tell us about your last job" placeholder="Tell it like you would tell a friend"
               value={talk} onChange={e => setTalk(e.target.value)}/>
-            <small>Your words go into Experience as written. AI suggestions are coming later.</small>
+            <small>Your words go into Experience as written.</small>
           </>}
           {start === 'Import my old resume' && <>
             <ImportResume reviewed={reviewed} template={template} onReview={setReviewed}/>
@@ -103,10 +152,18 @@ export default function Onboarding() {
             <TemplatePreview template={name} resume={imported}/>{name}
           </button>)}</div>
           <small aria-live="polite">{layouts[template].description}</small></>}
-        {ready && <small>Opening your resume saves it to {session.user?'your account':'this browser'}.</small>}
+        {ready && <>
+          <dl className="setup-review">
+            <div><dt>Resume</dt><dd>{imported?.title || target.trim() || 'Untitled resume'}</dd></div>
+            {level && <div><dt>Experience</dt><dd>{level}</dd></div>}
+            <div><dt>Layout</dt><dd>{template}</dd></div>
+            <div><dt>Save to</dt><dd>{session.user?session.user.name:'This browser'}</dd></div>
+          </dl>
+          <small>You can change the layout and content in the editor.</small>
+        </>}
       </main>
       {step > 0 && <div className="steps">
-        <button type="button" disabled={saving} onClick={() => session.user && step===1?location.assign('/resumes'):go(step - 1)}>Back</button>
+        <button type="button" disabled={saving} onClick={() => returning && step===1?location.assign('/resumes'):go(step - 1)}>Back</button>
         <button className="primary" disabled={disabled || saving}>{saving ? 'Saving…' : ready ? 'Open my resume' : 'Next'}</button>
       </div>}
     </form>
