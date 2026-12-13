@@ -5,8 +5,8 @@ import {readUsage,type Usage} from '../ai/Usage'
 
 type Report=ReturnType<typeof analyze>
 
-export function ScanProgress({report,job,cancel,heading}:{
-  report:Report;job:string;cancel:()=>void;heading:Ref<HTMLHeadingElement>
+export function ScanProgress({report,job,cancel,heading,state}:{
+  report:Report;job:string;cancel:()=>void;heading:Ref<HTMLHeadingElement>;state:'local'|'ready'|'waiting'
 }){
   const [index,setIndex]=useState(0)
   const sections=new Set(report.scanRows.map(row=>row.section))
@@ -37,8 +37,9 @@ export function ScanProgress({report,job,cancel,heading}:{
     <h1 ref={heading} tabIndex={-1}>Scanning your resume</h1>
     <div className="scan-track" role="progressbar" aria-label="Scanning resume"/>
     <p role="status" aria-atomic="true"><span key={index}>{topics[index]}</span></p>
-    <small>Your score and suggestions will appear together when the AI review finishes.</small>
-    <button onClick={cancel}>Cancel AI review</button>
+    <small>{state==='local'?'Preparing your score and basic checks on this device.':
+      state==='ready'?'Preparing your score and suggestions.':'Your score and suggestions will appear together when the AI review finishes.'}</small>
+    <button onClick={cancel}>{state==='local'?'Show basic results':state==='ready'?'Show results':'Cancel AI review'}</button>
   </section>
 }
 export function useScan(){
@@ -69,24 +70,33 @@ export function useScan(){
     if(pending.current) return
     setIssues(undefined)
     const reason=unavailable(report)
-    if(reason){setError(reason);return}
     const controller=new AbortController()
+    const started=performance.now()
     pending.current=controller
     setBusy(true)
     setError('')
     try{
+      if(reason){setError(reason);return}
       const res=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','X-Retouch-Account':session.user?.id??''},
         body:JSON.stringify({task:'scan',source:report.source,job}),
         signal:AbortSignal.any([controller.signal,AbortSignal.timeout(35000)])})
       const result=await res.json()
       if(result.reset) setUsage(result)
-      if(!res.ok) return setError(result.error)
+      if(!res.ok) return setError(result.error||'Couldn’t complete the AI review.')
       if(!Array.isArray(result.issues)) throw Error()
       setIssues(result.issues)
     }catch{
       setError(controller.signal.aborted?'AI review canceled.':'Couldn’t complete the AI review.')
       void readUsage(true).then(setUsage).catch(()=>{})
     }finally{
+      // Count time spent waiting for AI toward the minimum, including failed requests.
+      const remaining=3200-(performance.now()-started)
+      if(remaining>0&&!controller.signal.aborted){
+        await new Promise<void>(resolve=>{
+          const timer=setTimeout(resolve,remaining)
+          controller.signal.addEventListener('abort',()=>{clearTimeout(timer);resolve()},{once:true})
+        })
+      }
       setBusy(false)
       pending.current=null
     }

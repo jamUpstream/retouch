@@ -96,7 +96,8 @@ export default function Analyzer(){
   const title=step===1?'Choose your resume':step===2?'Match a job description':'Your resume report'
   return <main className="workspace analyzer">
     <header><BackLink href="/resumes">My resumes</BackLink><span>Retouch<span>.</span></span></header>
-    {review.busy && report?<ScanProgress report={report} job={job} cancel={review.cancel} heading={heading}/>:<div className={'analysis-stage stage-'+step}>
+    {review.busy && report?<ScanProgress report={report} job={job} cancel={review.cancel} heading={heading}
+      state={review.error?'local':review.issues?'ready':'waiting'}/>:<div className={'analysis-stage stage-'+step}>
       <div className="analysis-steps">
         <span>Resume analyzer · {step} of 3</span><progress aria-label="Analysis steps" value={step} max={3}/>
       </div>
